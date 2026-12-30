@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>日升昌密押小掌柜</title>
+<style>
+@font-face{
+  font-family:"LongCang";
+  src:url("fonts/LongCang-Regular.ttf") format("truetype");
+  font-display:swap;
+}
+:root{
+  --paper:#f6f1e7;
+  --paper-deep:#ece3d0;
+  --ink:#2b241c;
+  --ink-soft:#6b5d4d;
+  --line:#d5c8b0;
+  --seal:#a63228;
+  --gold:#9a7b4f;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.55),transparent 45%),
+                   repeating-linear-gradient(0deg,rgba(154,123,79,.035) 0 1px,transparent 1px 4px);
+  color:var(--ink);
+  font-family:"Songti SC","STSong","SimSun",serif;
+  line-height:1.7;
+}
+button,input,select{font-family:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:56px 20px 48px}
+button.primary{
+  background:var(--seal);color:#fff8ef;border:none;
+  padding:11px 26px;font-size:16px;letter-spacing:1px;cursor:pointer;border-radius:3px;
+  box-shadow:0 2px 0 #7c231b;
+}
+button.primary:hover{opacity:.92}
+button.primary:active{transform:translateY(1px)}
+button.ghost{
+  background:rgba(251,248,241,.9);color:var(--ink);border:1px solid var(--line);
+  padding:5px 10px;font-size:12px;cursor:pointer;border-radius:3px;white-space:nowrap;
+}
+button.ghost:hover{border-color:var(--seal);color:var(--seal)}
+button:disabled{opacity:.55;cursor:default}
+
+/* ===== 开场视频闸门 ===== */
+body.gate-on{overflow:hidden}
+.gate{
+  position:fixed;inset:0;z-index:9000;background:#14110e;color:#f3eadb;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;
+  transition:opacity .7s ease;
+}
+.gate.fade-out{opacity:0;pointer-events:none}
+.gate-kicker{font-size:12px;letter-spacing:6px;color:#b49a72;margin:0 0 18px}
+.gate-stage{width:min(100%,1120px);max-height:80vh;aspect-ratio:16/9;background:#000;position:relative;box-shadow:0 24px 80px rgba(0,0,0,.65)}
+.gate-stage video{width:100%;height:100%;object-fit:contain;display:block}
+.gate-cover{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:linear-gradient(180deg,rgba(20,17,14,.15),rgba(20,17,14,.75));
+}
+.gate-cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:-1;opacity:.45}
+.gate-play{
+  background:var(--seal);color:#fff8ef;border:1px solid rgba(255,240,220,.35);
+  padding:14px 44px;font-size:18px;letter-spacing:4px;cursor:pointer;border-radius:3px;
+  box-shadow:0 8px 30px rgba(0,0,0,.4);
+}
+.gate-play:hover{opacity:.92}
+.gate-end{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(circle at center,rgba(20,17,14,.28),rgba(20,17,14,.66));
+}
+.gate-end.show{display:flex;animation:fadeIn .55s ease}
+.gate-end button{
+  background:var(--seal);color:#fff8ef;border:1px solid rgba(255,240,220,.45);
+  padding:16px 40px;font-size:19px;letter-spacing:3px;cursor:pointer;border-radius:3px;
+  box-shadow:0 10px 40px rgba(0,0,0,.5);animation:popIn .45s ease;
+}
+/* 每关前置视频字幕：与开场叠字同款手写白字＋柔和投影 */
+.stage-sub{
+  position:absolute;left:0;right:0;bottom:5%;z-index:2;
+  display:flex;justify-content:center;pointer-events:none;
+  opacity:0;transition:opacity .45s ease;
+}
+.stage-sub.show{opacity:1}
+.stage-sub span{
+  font-family:"STXINGKA","华文行楷","LongCang","STKaiti",serif;
+  font-size:clamp(16px,2.2vw,30px);
+  line-height:1.4;letter-spacing:.5px;
+  max-width:90%;text-align:center;
+  color:#fff8ec;
+  text-shadow:0 2px 7px rgba(0,0,0,.92),0 0 3px rgba(0,0,0,.8),0 1px 1px rgba(0,0,0,.9);
+  -webkit-text-stroke:.4px rgba(24,18,12,.35);
+  padding:4px 26px;
+  background:linear-gradient(90deg,rgba(20,16,12,0),rgba(20,16,12,.42) 14%,rgba(20,16,12,.42) 86%,rgba(20,16,12,0));
+}
+.gate-replay-close{
+  position:absolute;top:12px;right:12px;z-index:2;display:none;
+  background:rgba(20,17,14,.8);color:#f3eadb;border:1px solid rgba(243,234,219,.4);
+  padding:6px 14px;font-size:13px;cursor:pointer;border-radius:3px;
+}
+.gate.replay .gate-replay-close{display:block}
+.gate-on .dock,.gate-on .dock-tip{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+
+/* ===== 角落小工具条 ===== */
+.tools{
+  position:fixed;top:12px;left:12px;z-index:60;
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 160px);
+}
+.tools button{background:rgba(251,248,241,.88);backdrop-filter:blur(4px)}
+
+/* ===== 右上角固定密押表小窗 ===== */
+.dock{
+  position:fixed;top:12px;right:12px;z-index:60;
+  width:146px;background:#fbf7ed;border:1px solid var(--gold);
+  box-shadow:0 4px 18px rgba(43,36,28,.14);border-radius:4px;
+  padding:8px 9px;cursor:pointer;text-align:left;color:var(--ink);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.dock:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(43,36,28,.2)}
+.dock-title{font-size:12px;letter-spacing:2px;color:var(--seal);border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.dock-title b{font-weight:700}
+.dock-lines{font-size:10px;color:var(--ink-soft);line-height:1.55;white-space:nowrap;overflow:hidden}
+.dock-lines span{display:block}
+.dock-lines em,.dock-title em{font-style:normal;color:var(--seal);font-size:9px;margin-left:2px}
+.dock-title em{background:rgba(166,50,40,.1);padding:0 3px;border-radius:2px;letter-spacing:0}
+.dock-tip{
+  position:fixed;top:106px;right:14px;z-index:61;
+  background:var(--seal);color:#fff8ef;font-size:12px;padding:6px 10px;border-radius:3px;
+  box-shadow:0 4px 14px rgba(166,50,40,.3);cursor:pointer;
+  animation:tipFloat 2s ease-in-out infinite;
+}
+.dock-tip::before{
+  content:"";position:absolute;top:-7px;right:18px;border-left:7px solid transparent;
+  border-right:7px solid transparent;border-bottom:7px solid var(--seal);
+}
+@keyframes tipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* ===== 弹窗 ===== */
+.modal{
+  position:fixed;inset:0;z-index:800;background:rgba(20,17,14,.72);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal.show{display:flex}
+.modal-box{
+  background:var(--paper);border:2px solid var(--ink);outline:1px solid var(--gold);outline-offset:5px;
+  width:min(100%,760px);max-height:88vh;overflow:auto;padding:24px 22px;border-radius:3px;position:relative;
+}
+.modal-close{
+  position:absolute;top:10px;right:12px;background:transparent;border:none;
+  font-size:24px;color:var(--ink-soft);cursor:pointer;line-height:1;
+}
+.modal-box h2{margin:0 0 12px;font-size:21px;letter-spacing:1px}
+.modal-box h3{margin:18px 0 6px;font-size:16px;color:var(--seal)}
+/* 可拖动密押表浮窗：不遮罩背景，便于边看表边办单 */
+.modal-float{
+  position:fixed;inset:auto;z-index:820;background:transparent;padding:0;
+  display:none;pointer-events:none;
+}
+.modal-float.show{display:block}
+.modal-float .modal-box{
+  width:min(520px,calc(100vw - 24px));max-height:76vh;overflow:auto;
+  padding:14px 16px;pointer-events:auto;box-shadow:0 12px 36px rgba(43,36,28,.28);
+}
+.modal-float .modal-box h2{
+  font-size:16px;margin:0 0 10px;padding:0 28px 6px 0;border-bottom:1px solid var(--line);
+  cursor:move;user-select:none;touch-action:none;
+}
+.modal-float .drag-hint{font-size:11px;color:var(--ink-soft);font-weight:400;letter-spacing:0;margin-left:8px}
+.modal-float table{font-size:13px}
+.modal-float .note{font-size:12px}
+
+/* ===== 主界面 ===== */
+.masthead{text-align:center;margin:0 0 22px}
+.masthead .kicker{font-size:12px;letter-spacing:6px;color:var(--gold);margin:0 0 4px}
+.masthead h1{font-size:30px;margin:0;letter-spacing:3px}
+.progress-line{
+  display:flex;justify-content:center;gap:8px;align-items:center;
+  font-size:13px;color:var(--ink-soft);margin:10px 0 0;
+}
+.progress-line i{display:inline-block;width:9px;height:9px;border:1px solid var(--gold);border-radius:50%}
+.progress-line i.done{background:var(--seal);border-color:var(--seal)}
+.progress-line i.now{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 3px rgba(154,123,79,.22)}
+.ledger{
+  display:inline-flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  margin-top:10px;padding:5px 14px;background:#fbf8f1;border:1px solid var(--line);
+  border-radius:3px;font-size:13px;color:var(--ink-soft);
+}
+.ledger b{font-size:16px;color:var(--seal);font-weight:700;display:inline-block}
+.ledger b.hit{animation:numHit .55s ease}
+.ledger small{font-size:11px;color:var(--gold)}
+@keyframes numHit{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
+
+/* 角色说话区 */
+.scene{
+  background:#fbf8f1;border:1px solid var(--line);border-radius:5px;
+  padding:16px;margin-bottom:18px;position:relative;
+  box-shadow:0 4px 20px rgba(43,36,28,.06);
+}
+.scene-row{display:flex;gap:16px;align-items:center}
+.scene-portrait{
+  flex:none;width:210px;aspect-ratio:960/821;object-fit:cover;
+  border:2px solid var(--gold);border-radius:4px;background:#ece3d0;
+  box-shadow:0 3px 12px rgba(43,36,28,.12);
+  animation:charIn .5s ease;
+}
+@keyframes charIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.scene-body{flex:1;min-width:0}
+.scene-name{font-size:13px;letter-spacing:2px;color:var(--gold);margin:0 0 6px}
+.bubble{
+  background:var(--paper);border:1px solid var(--line);border-radius:4px;
+  padding:12px 15px;font-size:16px;position:relative;min-height:68px;
+}
+.bubble::before{
+  content:"";position:absolute;left:-8px;top:20px;width:12px;height:12px;
+  background:var(--paper);border-left:1px solid var(--line);border-bottom:1px solid var(--line);
+  transform:rotate(45deg);
+}
+.scene-audio{margin-top:8px;display:flex;gap:8px;align-items:center}
+.scene-audio button{padding:4px 10px;font-size:12px}
+
+/* 任务信息条 */
+.task-strip{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  background:var(--paper-deep);border-left:3px solid var(--seal);
+  padding:9px 14px;margin-top:12px;font-size:14px;border-radius:0 3px 3px 0;
+}
+.task-strip strong{color:var(--seal);font-size:16px;letter-spacing:1px}
+
+/* 生成器 + 汇票 */
+.play-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:start}
+.card{
+  background:#fbf8f1;border:1px solid var(--line);border-radius:4px;padding:18px;
+}
+.card h2{font-size:18px;margin:0 0 10px;letter-spacing:1px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.field{margin-bottom:12px}
+label{display:block;font-size:13px;margin-bottom:4px;color:var(--ink-soft)}
+input,select{
+  width:100%;padding:9px 11px;border:1px solid var(--line);background:#fffdf8;
+  color:var(--ink);font-size:16px;border-radius:3px;
+}
+.msg{font-size:14px;min-height:22px;margin-top:10px}
+.msg.err{color:var(--seal)}
+.msg.ok{color:#3c6b3f}
+
+/* 仿古汇票（点生成后出现） */
+.bill-slot{min-height:300px;display:flex;align-items:center;justify-content:center}
+.bill-empty{color:var(--ink-soft);font-size:14px;text-align:center;line-height:2}
+.bill{
+  width:100%;max-width:430px;aspect-ratio:430/320;position:relative;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 12% 20%,rgba(166,50,40,.06),transparent 40%),
+    radial-gradient(ellipse at 88% 82%,rgba(154,123,79,.12),transparent 45%),
+    repeating-linear-gradient(90deg,rgba(154,123,79,.03) 0 2px,transparent 2px 7px),
+    #f4ecd8;
+  border:3px solid #5a4630;outline:1px solid #9a7b4f;outline-offset:-8px;
+  box-shadow:0 10px 28px rgba(43,36,28,.22),inset 0 0 30px rgba(154,123,79,.16);
+  padding:22px 24px;display:flex;flex-direction:column;
+  animation:billOut .65s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes billOut{from{opacity:0;transform:translateY(18px) rotate(-1.2deg) scale(.96)}to{opacity:1;transform:none}}
+.bill::before,.bill::after{
+  content:"";position:absolute;width:26px;height:26px;border:2px solid #8c6f48;
+}
+.bill::before{top:12px;left:12px;border-right:none;border-bottom:none}
+.bill::after{bottom:12px;right:12px;border-left:none;border-top:none}
+.bill-top{
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid rgba(90,70,48,.4);padding-bottom:7px;
+}
+.bill-title{font-size:15px;letter-spacing:5px;color:#3a2c1e;font-weight:700}
+.bill-no{font-size:11px;color:#8b765a;letter-spacing:1px}
+.bill-code{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  font-size:40px;letter-spacing:12px;color:var(--seal);
+  text-shadow:0 1px 0 rgba(166,50,40,.2),1px 1px 2px rgba(90,70,48,.15);
+  font-weight:700;padding-left:12px;
+}
+.bill-foot{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  border-top:1px solid rgba(90,70,48,.3);padding-top:6px;font-size:12px;color:#6b5942;
+}
+.bill-seal{
+  border:2px solid var(--seal);color:var(--seal);padding:3px 6px;
+  font-size:12px;letter-spacing:2px;transform:rotate(-6deg);opacity:.9;
+  animation:stampIn .4s .35s backwards;
+}
+@keyframes stampIn{from{opacity:0;transform:rotate(-14deg) scale(1.5)}to{opacity:.9;transform:rotate(-6deg) scale(1)}}
+.bill.ok-flash{box-shadow:0 10px 28px rgba(43,36,28,.22),0 0 0 3px rgba(60,107,63,.45)}
+.bill.voided .bill-code{opacity:.72}
+.bill-void-mark{
+  position:absolute;right:18px;top:30%;z-index:2;
+  font-family:"STXINGKA","华文行楷","LongCang","STKaiti",serif;
+  font-size:38px;font-weight:700;letter-spacing:4px;color:var(--seal);
+  border:3px solid var(--seal);padding:2px 12px;border-radius:2px;
+  transform:rotate(-12deg);opacity:.88;pointer-events:none;
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+  animation:stampIn .45s .15s backwards;
+}
+.bill-strike{
+  text-decoration:line-through;text-decoration-thickness:2px;
+  text-decoration-color:#3a2c1e;opacity:.8;
+}
+
+/* 辨伪小题（貘尊任务内） */
+.forge{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;display:none}
+.forge.show{display:block}
+.forge-ticket{
+  background:#f4ecd8;border:1px solid #5a4630;padding:10px 14px;margin:10px 0;
+  font-size:15px;letter-spacing:1px;text-align:center;
+}
+.forge-ticket span{color:var(--seal);font-size:22px;letter-spacing:6px;margin-left:8px}
+.forge-choices{display:flex;gap:10px;flex-wrap:wrap}
+.forge button.q-btn{
+  border:1px solid var(--ink);background:transparent;color:var(--ink);
+  padding:8px 20px;cursor:pointer;border-radius:3px;font-size:15px;
+}
+.forge button.q-btn:hover{background:var(--ink);color:var(--paper)}
+
+/* 过关按钮条 */
+.next-bar{margin-top:16px;display:none;text-align:right}
+.next-bar.show{display:block}
+
+/* 上方关卡切换 */
+.stage-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.stage-nav button{
+  background:var(--paper);border:1px solid var(--line);color:var(--ink-soft);
+  padding:5px 11px;font-size:12px;cursor:pointer;border-radius:3px;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.stage-nav button:not(:disabled):hover{border-color:var(--seal);color:var(--seal);background:#fbf3ef}
+.stage-nav button.done{border-color:var(--gold);color:var(--ink)}
+.stage-nav button.now{border-color:var(--seal);color:var(--seal);font-weight:700;background:#fbf3ef}
+.stage-nav button.viewing{border-color:var(--seal);background:var(--seal);color:#fff;font-weight:700}
+.stage-nav button:disabled{opacity:.45;cursor:not-allowed}
+
+/* 自由掌柜 */
+.free-card{background:#fbf8f1;border:1px solid var(--line);border-radius:4px;padding:20px;margin-bottom:18px}
+.free-card h2{margin:0 0 8px;font-size:20px;letter-spacing:1px}
+.free-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.months-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.months-grid div{background:var(--paper);border:1px solid var(--line);padding:5px;text-align:center;font-size:13px}
+.months-grid b{color:var(--seal);font-size:17px;display:block}
+.deck-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.deck-tab{background:var(--paper);border:1px solid var(--line);color:var(--ink-soft);padding:7px 4px;font-size:13px;cursor:pointer;border-radius:3px;text-align:center}
+.deck-tab.on{border-color:var(--seal);color:var(--seal);background:#fbf3ef;font-weight:600}
+.deck-tab .deck-tag{display:block;font-size:10px;margin-top:2px;color:var(--gold)}
+.deck-hint{font-size:12px;color:var(--ink-soft);margin-top:5px;line-height:1.5}
+.deck-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.deck-actions button{flex:1;min-width:110px}
+.deck-changed{font-size:11px;color:var(--seal);font-weight:700;white-space:nowrap}
+.done-banner{
+  background:var(--paper-deep);border:2px solid var(--gold);padding:18px;text-align:center;
+  margin-top:16px;border-radius:4px;display:none;
+}
+.done-banner.show{display:block}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+th{background:var(--paper-deep);font-weight:600}
+.relic-list{font-size:13px;padding-left:18px;margin:6px 0}
+.relic-list li{margin-bottom:4px;line-height:1.6}
+.relic-list strong{color:var(--ink)}
+.relic-note{font-size:13px;line-height:1.75;color:var(--ink-soft);background:var(--paper-deep);border-left:3px solid var(--seal);padding:9px 12px;margin:10px 0}
+.relic-note strong{color:var(--seal)}
+.source-list{font-size:13px;padding-left:18px}
+.source-list li{margin-bottom:8px}
+.source-list a{color:var(--seal)}
+.note{font-size:13px;color:var(--ink-soft);margin-top:10px}
+
+/* 票号星级与定期接单 */
+.ledger .star-val{color:var(--seal);font-size:14px;letter-spacing:1px}
+.order-section{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.order-head h2{margin:0 0 4px;font-size:20px;letter-spacing:1px;color:var(--ink)}
+.order-sub{margin:0;font-size:13px;color:var(--ink-soft)}
+.star-box{background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:8px 12px;min-width:190px}
+.star-box .stars{font-size:17px;letter-spacing:2px;color:var(--seal)}
+.star-box .star-title{font-size:13px;color:var(--ink);margin-top:2px}
+.star-box .star-perk{font-size:11px;color:var(--ink-soft);margin-top:3px;line-height:1.5}
+.star-notice{display:none;margin-top:12px;padding:9px 12px;border:1px solid var(--gold);background:#fbf3ef;color:var(--seal);font-size:14px;letter-spacing:1px;border-radius:3px}
+.star-notice.show{display:block}
+.order-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;align-items:start}
+.order-card{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:12px}
+.order-card.active{border-color:var(--seal);box-shadow:0 0 0 2px rgba(154,51,42,.12)}
+.order-card.done{background:#f4f7f1;border-color:#c9d8c6}
+.order-card-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+.order-client{font-size:15px;color:var(--seal);font-weight:700}
+.order-tags{display:flex;gap:4px;flex-wrap:wrap}
+.order-tag{font-size:10px;padding:2px 5px;border:1px solid var(--gold);color:var(--gold);border-radius:2px}
+.order-tag.urgent{border-color:var(--seal);color:var(--seal)}
+.order-tag.done-tag{border-color:#3c6b3f;color:#3c6b3f}
+.order-desc{font-size:13px;color:var(--ink-soft);line-height:1.6;margin:0 0 8px}
+.order-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.order-actions button{padding:5px 10px;font-size:12px;flex:1;min-width:82px}
+.order-form{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.order-form label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:5px}
+.order-form input{width:100%;font-size:16px;letter-spacing:3px;text-align:center}
+.order-ticket{font-size:18px;letter-spacing:5px;color:var(--seal);margin:6px 0 10px;word-break:break-all}
+.order-result{font-size:12px;color:#3c6b3f;margin:8px 0 0;line-height:1.6}
+.order-msg{font-size:12px;color:var(--seal);margin:6px 0 0;min-height:16px;line-height:1.5}
+.period-bar{margin-top:14px;text-align:right}
+.period-bar button{padding:7px 16px;font-size:13px}
+
+/* 票号雇工与自动当值 */
+.staff-section{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.staff-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.staff-head h2{margin:0 0 4px;font-size:20px;letter-spacing:1px;color:var(--ink)}
+.auto-toggle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.auto-toggle span{font-size:11px;color:var(--ink-soft)}
+.auto-toggle button{padding:6px 12px;font-size:12px}
+.staff-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;align-items:stretch}
+.staff-card{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:12px;display:flex;gap:10px;align-items:stretch}
+.staff-card.hired{background:#f4f7f1;border-color:#c9d8c6}
+.staff-face{width:52px;height:52px;border-radius:3px;object-fit:cover;border:1px solid var(--line);flex:none}
+.staff-info{min-width:0;flex:1;display:flex;flex-direction:column}
+.staff-name{font-size:14px;color:var(--seal);font-weight:700}
+.staff-role{font-size:11px;color:var(--gold);margin-left:4px}
+.staff-can{font-size:12px;color:var(--ink-soft);line-height:1.5;margin:3px 0 6px}
+.staff-cost{font-size:11px;color:var(--ink-soft);margin-bottom:6px}
+.staff-card button{padding:4px 9px;font-size:12px;width:100%;margin-top:auto}
+.staff-card .hired-tag{font-size:11px;color:#3c6b3f;border:1px solid #3c6b3f;border-radius:2px;padding:2px 6px;display:inline-block;align-self:flex-start;margin-top:auto}
+.staff-log{font-size:12px;color:var(--seal);margin:10px 0 0;min-height:18px;line-height:1.6}
+.year-summary{text-align:right;font-size:12px;color:var(--ink-soft);line-height:1.8}
+.year-summary b{color:var(--seal);font-size:14px}
+.year-summary button{display:block;margin:8px 0 0 auto}
+
+@media(max-width:720px){
+  .order-list{grid-template-columns:1fr}
+  .staff-list{grid-template-columns:1fr}
+  .star-box{width:100%}
+
+  .wrap{padding:58px 12px 36px}
+  .masthead h1{font-size:22px;letter-spacing:2px}
+  .scene-row{flex-direction:column;align-items:stretch;gap:10px}
+  .scene-portrait{width:100%;max-width:280px;margin:0 auto;display:block}
+  .bubble::before{display:none}
+  .play-grid,.free-grid{grid-template-columns:1fr}
+  .deck-tabs{gap:4px}
+  .deck-tab{font-size:12px;padding:6px 2px}
+  .bill-slot{min-height:0}
+  .bill{aspect-ratio:auto;min-height:250px;padding:16px}
+  .bill-code{font-size:30px;letter-spacing:8px}
+  .bill-void-mark{font-size:28px;right:12px;top:28%}
+  .dock{width:108px;padding:6px 7px}
+  .dock-title{font-size:11px}
+  .dock-lines{font-size:9px;line-height:1.4}
+  .dock-tip{top:92px;right:10px;font-size:11px;padding:5px 8px}
+  .tools{max-width:calc(100vw - 132px);gap:4px}
+  .tools button{font-size:11px;padding:4px 7px}
+  .stage-sub{bottom:3%}
+  .stage-sub span{font-size:clamp(13px,3.5vw,20px);padding:3px 12px;max-width:94%}
+}
+</style>
+</head>
+<body class="gate-on">
+
+<!-- 开场视频 -->
+<div class="gate" id="gate" role="dialog" aria-label="开场视频">
+  <p class="gate-kicker">山西</p>
+  <div class="gate-stage">
+    <video id="introVideo" playsinline preload="metadata" poster="video-cover.jpg" src="video.mp4"></video>
+    <button class="gate-replay-close" id="gateReplayClose" type="button">关闭</button>
+    <div class="gate-cover" id="gateCover">
+      <button class="gate-play" id="gatePlay" type="button">点击开始</button>
+    </div>
+    <div class="gate-end" id="gateEnd">
+      <button id="enterBtn" type="button">接下第一笔业务</button>
+    </div>
+  </div>
+</div>
+
+<!-- 每关前置视频闸门 -->
+<div class="gate stage-gate" id="stageGate" style="display:none">
+  <div class="gate-stage">
+    <video id="stageVideo" playsinline preload="metadata"></video>
+    <div class="stage-sub" id="stageSub"><span id="stageSubText"></span></div>
+    <div class="gate-end" id="stageGateEnd">
+      <button id="stageEnterBtn" type="button">开始办理</button>
+    </div>
+  </div>
+</div>
+
+<!-- 角落小按钮 -->
+<div class="tools" id="tools" style="display:none">
+  <button class="ghost" id="bgmToggle" type="button" aria-pressed="true">音乐：开</button>
+  <button class="ghost" id="replayBtn" type="button">重看视频</button>
+  <button class="ghost" id="sourceBtn" type="button">史料及玩法说明</button>
+  <button class="ghost" id="resetBtn" type="button">重置进度</button>
+</div>
+
+<!-- 密押表小窗 -->
+<button class="dock" id="dock" type="button" title="点击查看完整密押表">
+  <div class="dock-title"><b id="dockTitle">密押表</b><span>放大 ›</span></div>
+  <div class="dock-lines" id="dockLines">
+    <span>月 谨防假票…</span>
+    <span>日 堪笑世情…</span>
+    <span>数 赵氏连城…</span>
+    <span>位 国宝流通</span>
+  </div>
+</button>
+<div class="dock-tip" id="dockTip">点这里查密押表 ↑</div>
+
+<!-- 密押表可拖动浮窗 -->
+<div class="modal modal-float" id="codeModal">
+  <div class="modal-box" id="codeModalBox">
+    <button class="modal-close" data-close="codeModal" type="button">×</button>
+    <h2 id="codeModalHandle"><span id="codeModalTitle">日升昌密押表</span><span class="drag-hint">按住标题拖动</span></h2>
+    <table>
+      <thead><tr><th>用途</th><th>密押歌（当前生效）</th><th>对应关系</th></tr></thead>
+      <tbody id="codeModalBody">
+        <tr><td>月份</td><td>谨防假票冒取，勿忘细视书章</td><td>12 字依次对应 1–12 月</td></tr>
+        <tr><td>日期</td><td>堪笑世情薄，天道最公平，昧心图自利，阴谋害他人，善恶总有报，到头必分明</td><td>30 字依次对应 1–30 日</td></tr>
+        <tr><td>银两数字字</td><td>赵氏连城璧，由来天下传</td><td>10 字依次对应 1–10，逐位取「数字字」</td></tr>
+        <tr><td>银两字数</td><td>国宝流通</td><td>依次对应 万、千、百、十，跟在数字字之后</td></tr>
+      </tbody>
+    </table>
+    <p class="note" id="codeModalOrig" style="display:none"></p>
+    <p class="note">完整暗号＝月份字 + 日期字 + 银两字。银两按万、千、百、十从高位到低位读取，每个非零位都由「数字字 + 位数」两个字组成，数值为 0 的位省略。例如 3 月 7 日 260 两：假（3 月）+ 道（7 日）+ 氏（数字 2）+ 流（百位）+ 由（数字 6）+ 通（十位）＝「假道氏流由通」；又如 2 月 3 日 10000 两：防（2 月）+ 世（3 日）+ 赵（数字 1）+ 国（万位）＝「防世赵国」。不同年代、不同票号的密押会变更，本作品选取可完整核验的一版。主线六关始终按日升昌原口诀核验；自编口诀生效于「自由掌柜」开票与「定期接单」，右上角小窗与本表会同步更新。</p>
+  </div>
+</div>
+
+<!-- 史料弹窗 -->
+<div class="modal" id="sourceModal">
+  <div class="modal-box">
+    <button class="modal-close" data-close="sourceModal" type="button">×</button>
+    <h2>日升昌与密押制度</h2>
+    <p>清道光三年（1823），平遥商人李大全采纳掌柜雷履泰的建议，将「西裕成」颜料庄改组为日升昌票号，以「汇通天下」闻名，被认为是中国第一家票号。汇票是异地取现的唯一凭证，防伪至关重要：固定书写笔迹、纸内夹印水印、汉字密押，三者共同构成防伪体系。</p>
+    <h3>兑付之后：批「无用」，当晚焚毁</h3>
+    <p>国家保密局所载票号规程：「分号收票审核无误，如实兑付银两，然后在此汇票上书写『无用』二字，将汇票所汇金额用墨笔勾掉。汇兑完毕，凭票分别记入现银流水账和汇兑往来明细账，当晚再次核对完毕，将所兑出汇票统一进行焚烧，予以销毁。」因票号「认票不认人」，一纸汇票即值成百上千两，物理销毁正是「一票只兑一次」的最后一道防线；蔚丰厚票号经理李宏龄《同舟忠告》曾记，天津分号疏漏未及时焚毁当日兑出汇票，被总号专门下令查办。若验出伪票拒付，则留作查对凭据，不兑付也不焚毁。正因销毁严格，今日所见日升昌汇票多为未使用的样票。</p>
+    <h3>角色造型取材文物</h3>
+    <p>游戏中各位角色的拟人形象，均取意于山西博物院馆藏文物：</p>
+    <ul class="relic-list">
+      <li><strong>晋侯鸟尊</strong>（西周）→ 开场中的大掌柜，交予掌柜印并出第一道题</li>
+      <li><strong>侯马盟书</strong>（春秋）→ 账房先生，指引新任掌柜开出第一张汇票</li>
+      <li><strong>鸮卣</strong>（商代晚期）→ 小额存银客户</li>
+      <li><strong>猪尊（晋侯猪尊）</strong>（西周）→ 大额存银客户</li>
+      <li><strong>貘尊</strong>（西周）→ 持票汇兑、请掌柜辨伪的客户</li>
+      <li><strong>雁鱼铜灯</strong>（西汉）→ 衔鱼带票来兑银的客户</li>
+      <li><strong>兽形觥</strong>（商代晚期）→ 大额汇兑、持票验对的客户</li>
+    </ul>
+    <p class="relic-note"><strong>造型上的特别处理 · 侯马盟书：</strong>其余角色（含开场的晋侯鸟尊）大多直接沿用原器轮廓，保留青铜绿锈、红褐斑等材质特征；账房先生则是七位中唯一由多片拼合而成的形象。原因是侯马盟书本不是一件完整器物：1965—1966 年出土于侯马晋国遗址 40 余个祭祀坑的 5000 余片玉、石片，绝大多数为尖顶圭形，盟辞多以朱笔书写，可辨识者 656 件，是春秋晚期至战国早期以赵氏为首的卿大夫盟誓约信文书，具政治档案性质，曾入选《国家宝藏》第二季。因此设计上以多片尖顶圭形玉片拼出人形——头部取一片大圭形为面，背后与肩侧再叠数片圭形构成轮廓，衣身亦由玉片拼合，通体保留玉白泛青的石质肌理、细裂纹与极细勾边的朱红线条（对应原件上的朱书盟辞），手持毛笔与素纸，案头置砚台、朱砂盒。以「多片拼合」还原盟书散片的本来面貌，也以「朱笔立信」呼应票号的「密押之信」，寓意从春秋盟誓之信过渡到清代汇兑之信。</p>
+    <h3>玩法说明：掌柜声望星级、定期接单与票号雇工</h3>
+    <p>主线六关与「自编密押」之外，另设「定期接单」、掌柜声望星级与票号雇工，这是为增强可玩性而设计的玩法机制，并非日升昌原有制度：你从开场接过掌柜印起便是掌柜，星级不代表职位升迁，而是执掌票号后凭办票与验票累积的声望和字号口碑，由「一星新任掌柜」依次升至「二星稳健掌柜」「三星精明掌柜」「四星名震晋中」「五星汇通天下」，星级会带来加急票汇水加成、额外声望、办错减罚与自动当值提速等权益；每个账期派三张单据，既有按自己的密押卡开票的，也有持票来兑须辨真伪的，兑付成功后同样在票面批「无用」，验出伪票则拒付留凭。经营所得汇水另计入「本号现银」，可用来聘请账房、跑街、验押三位伙计并按账期发月俸：账房代填密押，跑街与验押可开启自动当值，二星及以下每四秒办一单，三星起快速结清；主线六关始终须由掌柜亲自办理；自动当值与掌柜亲自办单并行不悖，同一张单据不会被双方同时接手，伙计只办理你当前未展开的余下单据；每账期三单办妥后伙计暂停当值，须掌柜亲自确认「结转下一账期」才进入下一期。定期接单以一年十二账期为限，每期固定两张开票单与一张验票单；月俸每账期递增 4 两，但实发不超过本期汇水七成，故每账期皆有正结余。腊月结账时汇总本年汇水、月俸与净余并暂停自动当值，可点「新开一年」重新起账。史实中票号密押会定期更换，分号内部有账房、信房、跑街等分工，伙计亦有考绩与顶身股升降，本玩法即由此化出。</p>
+    <h3>资料来源</h3>
+    <ol class="source-list">
+      <li>国家保密局《晋商票号：防伪保密制度的创制者》：<a href="https://www.gjbmj.gov.cn/n1/2020/0911/c413725-31858628.html" target="_blank" rel="noopener">gjbmj.gov.cn/n1/2020/0911/c413725-31858628.html</a></li>
+      <li>《人民周刊》《日升昌票号的兴衰》（2017）：<a href="https://paper.people.com.cn/rmzk/html/2017-09/30/content_1810161.htm" target="_blank" rel="noopener">paper.people.com.cn/rmzk/html/2017-09/30/content_1810161.htm</a></li>
+      <li>《光明日报》《山西平遥：晋商品格久传扬》（2024）：<a href="https://m.gmw.cn/toutiao/2024-08/25/content_37519197.htm" target="_blank" rel="noopener">m.gmw.cn/toutiao/2024-08/25/content_37519197.htm</a></li>
+      <li>联合国教科文组织世界遗产名录（平遥古城，1997）：<a href="https://whc.unesco.org/zh/list/" target="_blank" rel="noopener">whc.unesco.org/zh/list/</a></li>
+      <li>山西博物院《侯马盟书》藏品资料：<a href="https://shanximuseum.com.cn/index.php?s=//sx/collection/detail/id/753" target="_blank" rel="noopener">shanximuseum.com.cn（侯马盟书）</a></li>
+    </ol>
+    <p class="note">本作汇水按金额分级简算：不满千两 4 两；千两至九千两每千两 3 两；万两以上每千两 2 两（不足千两按千两进），仅开票时收取，验票兑付不另收费。史实中汇水并无统一定价表，由主客按银色、路途、银根、数目与交情当面商定。</p>
+    <p class="note">角色造型取意于山西博物院馆藏文物，为原创拟人演绎，非史实、非官方作品。</p>
+  </div>
+</div>
+
+<!-- 游戏主界面 -->
+<div class="wrap" id="mainWrap" style="display:none">
+  <div class="masthead">
+    <p class="kicker">山西</p>
+    <h1>日升昌密押小掌柜</h1>
+    <p class="progress-line" id="progressLine"></p>
+    <div class="ledger" id="ledger">
+      <span>汇水 <b id="ledgerFee">0</b> 两</span>
+      <span>现银 <b id="ledgerSilver">0</b> 两</span>
+      <span>信用值 <b id="ledgerLuck">100</b></span>
+      <span>声望 <b id="ledgerRep">0</b></span>
+      <span>掌柜星级 <b class="star-val" id="ledgerStar">★☆☆☆☆ 新任掌柜</b></span>
+      <small>开票收汇水 · 兑银不收</small>
+    </div>
+    <div class="stage-nav" id="stageNav"></div>
+  </div>
+
+  <div class="scene" id="scene">
+    <div class="scene-row">
+      <img class="scene-portrait" id="portrait" src="characters/jade-clerk.jpg" alt="角色形象">
+      <div class="scene-body">
+        <p class="scene-name" id="speaker"></p>
+        <div class="bubble" id="bubble"></div>
+        <div class="scene-audio">
+          <button class="ghost" id="voiceBtn" type="button">▶ 听台词</button>
+        </div>
+      </div>
+    </div>
+    <div class="task-strip" id="taskStrip"></div>
+  </div>
+
+  <!-- 任务阶段：开票 / 验票 -->
+  <div class="play-grid" id="taskArea">
+    <div class="card">
+      <div id="issuePanel">
+        <h2>开一张汇票</h2>
+        <div class="field">
+          <label for="month">签发月份</label>
+          <select id="month"></select>
+        </div>
+        <div class="field">
+          <label for="day">签发日期</label>
+          <select id="day"></select>
+        </div>
+        <div class="field">
+          <label for="amount">汇兑银两（10–99999 两）</label>
+          <input id="amount" type="number" min="10" max="99999" step="10" value="4000">
+        </div>
+        <button class="primary" id="genBtn" type="button">生成密押</button>
+        <div class="msg" id="msg"></div>
+      </div>
+
+      <div class="forge" id="verifyPanel">
+        <h2 style="margin:0 0 8px">验一验这张票</h2>
+        <p style="margin:0;font-size:14px;line-height:1.7;color:var(--ink-soft)">对照右上角密押表，核对票面日期、银两与密押是否相符，再决定给他兑银还是拒付。</p>
+        <div class="forge-ticket" id="verifyTicket"></div>
+        <div class="forge-choices">
+          <button class="q-btn" id="payBtn" type="button">密押相符，兑银</button>
+          <button class="q-btn" id="refuseBtn" type="button">密押有诈，拒付</button>
+        </div>
+        <div class="msg" id="verifyMsg"></div>
+      </div>
+
+      <div class="next-bar" id="nextBar"><button class="primary" id="nextBtn" type="button">下一笔业务 →</button></div>
+    </div>
+    <div class="card">
+      <div class="bill-slot" id="billSlot">
+        <p class="bill-empty">填写日期与银两<br>点击「生成密押」开出汇票</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自由掌柜阶段 -->
+  <div class="free-card" id="freeArea" style="display:none">
+    <h2>自编一套密押</h2>
+    <p style="margin:0 0 14px;color:var(--ink-soft);font-size:14px">日升昌的密押会定期更换。如今你已是掌柜，可任选月份、日期、银两数字、银两位数中的一部分或几部分另立口诀，未改的部分沿用本号旧制，再用它开出专属汇票。</p>
+    <div class="free-grid">
+      <div>
+        <div class="deck-tabs" id="deckTabs"></div>
+        <div class="field">
+          <label for="customMonths" id="deckLabel"></label>
+          <input id="customMonths" type="text" autocomplete="off">
+          <div class="deck-hint" id="deckHint"></div>
+        </div>
+        <div class="deck-actions">
+          <button class="primary" id="makeDeck" type="button">立下这一部分口诀</button>
+          <button class="ghost" id="resetDeckPart" type="button">恢复原口诀</button>
+        </div>
+        <div class="msg" id="freeMsg"></div>
+        <div id="customEncode" style="display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+          <p style="margin:0 0 10px;font-size:15px;color:var(--ink)"><strong>用我的口诀开汇票</strong></p>
+          <div class="field"><label for="cMonth">月份</label><select id="cMonth"></select></div>
+          <div class="field"><label for="cDay">日期</label><select id="cDay"></select></div>
+          <div class="field"><label for="cAmount">银两（10–99999 两）</label><input id="cAmount" type="number" min="10" max="99999" step="10" value="8888"></div>
+          <button class="ghost" id="cGen" type="button">用我的口诀开汇票</button>
+          <div class="msg" id="cMsg"></div>
+        </div>
+      </div>
+      <div>
+        <div class="bill-slot" id="freeBillSlot"></div>
+      </div>
+    </div>
+    <!-- 定期接单与票号星级 -->
+    <div class="order-section" id="orderSection" style="display:none">
+      <div class="order-head">
+        <div>
+          <h2>定期接单 · 票号日常</h2>
+          <p class="order-sub" id="orderSub"></p>
+        </div>
+        <div class="star-box" id="starBox"></div>
+      </div>
+      <div class="star-notice" id="starNotice"></div>
+      <div class="order-list" id="orderList"></div>
+      <div class="period-bar" id="periodBar"></div>
+      <div class="staff-section" id="staffSection">
+        <div class="staff-head">
+          <div>
+            <h2>票号雇工</h2>
+            <p class="order-sub" id="staffSub"></p>
+          </div>
+          <div class="auto-toggle">
+            <span id="autoRate"></span>
+            <button class="ghost" id="autoToggle" type="button" aria-pressed="false">自动当值：关</button>
+          </div>
+        </div>
+        <div class="staff-list" id="staffList"></div>
+        <p class="staff-log" id="staffLog">自动当值开着也能亲自办单，伙计只接手你没在办的单据；账期结转须掌柜亲自确认。</p>
+      </div>
+    </div>
+    <div class="done-banner" id="doneBanner">
+      <p style="font-size:20px;letter-spacing:3px;margin:0 0 6px;color:var(--seal)">六笔业务办妥，掌柜印在手更沉了</p>
+      <p style="margin:0;font-size:14px;color:var(--ink-soft)">从照密押表开票，到自定口诀立信 —— 汇通天下，由此开始。</p>
+      <p id="ledgerSummary" style="margin:10px 0 0;font-size:13px;color:var(--seal)"></p>
+    </div>
+  </div>
+</div>
+
+<audio id="bgm" src="game-bgm.m4a" loop preload="auto"></audio>
+<audio id="voice" preload="auto"></audio>
+
+<script>
+const MONTHS = "谨防假票冒取勿忘细视书章".split("");
+const DAYS = "堪笑世情薄天道最公平昧心图自利阴谋害他人善恶总有报到头必分明".split("");
+const DIGITS = "赵氏连城璧由来天下传".split("");
+const UNITS = {1:"通", 2:"流", 3:"宝", 4:"国"};
+
+/* 台词音频：六位客户各有独立配音，自由掌柜为纯交互无配音 */
+const VOICE = {
+  guide:  "audio/00-guide.mp3",
+  tasks:  [
+    "audio/01-xiaoyou.mp3",
+    "audio/02-pigzun.mp3",
+    "audio/03-mozun.mp3",
+    "audio/04-yanlamp.mp3",
+    "audio/05-beastgong.mp3"
+  ]
+};
+
+const TASKS = [
+  {
+    speaker:"侯马盟书 · 账房先生", portrait:"characters/jade-clerk.jpg",
+    line:"新任掌柜，莫慌。选好月份、日期，填上银两，再点「生成密押」，我便替你验票。",
+    voice:VOICE.guide, mode:"issue", m:6, d:20, a:4000, business:"上任第一笔 · 开密押"
+  },
+  {
+    speaker:"鸮卣", portrait:"characters/xiao-you.jpg",
+    line:"咕、咕咕！我要存 1200 两，今天是 4 月 8 日，快给我开张汇票呀！",
+    voice:VOICE.tasks[0], mode:"issue", m:4, d:8, a:1200, business:"小额存银"
+  },
+  {
+    speaker:"晋侯猪尊", portrait:"characters/pig-zun.jpg",
+    line:"哈哈哈，今日 9 月 12 日，我要存 35000 两大额银子，劳烦新掌柜写张票。",
+    voice:VOICE.tasks[1], mode:"issue", m:9, d:12, a:35000, business:"大额存银"
+  },
+  {
+    speaker:"貘尊", portrait:"characters/mo-zun.jpg",
+    line:"慢着……5 月 18 日汇兑 5000 两。我这张票好像被人动过手脚，你先算出正解，再替我瞧瞧真假。",
+    voice:VOICE.tasks[2], mode:"verify", m:5, d:18, a:5000, business:"汇兑 · 验票",
+    ticketCode:"冒害璧国", valid:false,
+    explain:"拒付准确！正解「冒害璧宝」＝冒（5 月）+ 害（18 日）+ 璧（数字 5）+ 宝（千位）。来票把千位的「宝」换成了万位的「国」，五千两变五万两，差点多兑四万五千两。",
+    wrongExplain:"再对照右上角密押表：5 月「冒」、18 日「害」、5000 两＝璧（数字 5）+ 宝（千位），正解为「冒害璧宝」。票上「宝」被换成了万位的「国」，不能兑。"
+  },
+  {
+    speaker:"雁鱼铜灯", portrait:"characters/yan-lamp.jpg",
+    line:"衔鱼带票来兑银，8 月 25 日，800 两，图个年年有余。",
+    voice:VOICE.tasks[3], mode:"verify", m:8, d:25, a:800, business:"兑银 · 验票",
+    ticketCode:"忘报天流", valid:true, voidAfterPay:true,
+    explain:"兑付无误！8 月「忘」、25 日「报」、800 两＝天（数字 8）+ 流（百位），合为「忘报天流」，与密押表分毫不差。",
+    wrongExplain:"再对照右上角密押表：8 月「忘」、25 日「报」、800 两＝天（数字 8）+ 流（百位），来票「忘报天流」分毫不差，应当兑银。"
+  },
+  {
+    speaker:"兽形觥", portrait:"characters/beast-gong.jpg",
+    line:"11 月 18 日，九千两的大额汇票，我从外地持票来兑银。数目不小，还请掌柜对着密押表逐字核准！",
+    voice:VOICE.tasks[4], mode:"verify", m:11, d:18, a:9000, business:"大额汇兑 · 验票",
+    ticketCode:"书他下宝", valid:false,
+    explain:"拒付准确！11 月「书」、9000 两＝下（数字 9）+ 宝（千位）都没错，唯独 18 日的日字应是「害」，来票写成「他」（19 日），正解应为「书害下宝」。",
+    wrongExplain:"再核对一遍：11 月「书」、18 日「害」、9000 两＝下（数字 9）+ 宝（千位），正解是「书害下宝」；票上「他」是 19 日，不能兑。"
+  }
+];
+
+/* 每关前置视频：仅六位客户关有视频，自由掌柜为纯交互无前置视频 */
+const STAGE_VIDEOS = [
+  "characters/00-guide.mp4",
+  "characters/01-xiaoyou.mp4",
+  "characters/02-pigzun.mp4",
+  "characters/03-mozun.mp4",
+  "characters/04-yanlamp.mp4",
+  "characters/05-beastgong.mp4"
+];
+/* 前置视频已统一去掉原音轨，播放时同步补播对应独立配音 */
+const VIDEO_NEEDS_VOICE = [
+  VOICE.guide,
+  VOICE.tasks[0], VOICE.tasks[1], VOICE.tasks[2], VOICE.tasks[3], VOICE.tasks[4]
+];
+/* 前置视频字幕：与台词全文一致，与开场叠字同款白字手写体 */
+const STAGE_SUBS = [];
+for (const t of TASKS) STAGE_SUBS.push(t.line);
+
+/* 自由掌柜：四组密押可分别另立口诀，未改部分沿用日升昌旧制 */
+const DECK_PARTS = [
+  { key:"months", name:"月份", len:12, orig:MONTHS.join(""), label:"12 字月份口诀（1–12 月，纯汉字、不重复）", placeholder:"例如：旭日东升万物生辉汇通天下" },
+  { key:"days", name:"日期", len:30, orig:DAYS.join(""), label:"30 字日期口诀（1–30 日，纯汉字、不重复）", placeholder:"为 1 到 30 日各定一个不重复的汉字" },
+  { key:"digits", name:"银两数字", len:10, orig:DIGITS.join(""), label:"10 字数字口诀（1–0，纯汉字、不重复）", placeholder:"例如：一二三四五六七八九十的替代暗字" },
+  { key:"units", name:"银两位数", len:4, orig:"国宝流通", label:"4 字位数口诀（依次对应 万、千、百、十）", placeholder:"例如：国宝流通" }
+];
+let customDeck = { months:null, days:null, digits:null, units:null };
+let activeDeckPart = "months";
+function unitsFromStr(s) { return { 4:s[0], 3:s[1], 2:s[2], 1:s[3] }; }
+function currentDeck() {
+  return {
+    months: customDeck.months ? customDeck.months.split("") : MONTHS.slice(),
+    days: customDeck.days ? customDeck.days.split("") : DAYS.slice(),
+    digits: customDeck.digits ? customDeck.digits.split("") : DIGITS.slice(),
+    units: unitsFromStr(customDeck.units || "国宝流通")
+  };
+}
+function encode(m, d, amount, deck) {
+  const D = deck || { months:MONTHS, days:DAYS, digits:DIGITS, units:UNITS };
+  let s = D.months[m-1] + D.days[d-1];
+  for (let p = 4; p >= 1; p--) {
+    const n = Math.floor(amount / Math.pow(10, p)) % 10;
+    if (n > 0) s += D.digits[n-1] + D.units[p];
+  }
+  return s;
+}
+const UNIT_NAMES = {4:"万位", 3:"千位", 2:"百位", 1:"十位"};
+function silverExplain(amount) {
+  const parts = [];
+  for (let p = 4; p >= 1; p--) {
+    const n = Math.floor(amount / Math.pow(10, p)) % 10;
+    if (n > 0) parts.push(DIGITS[n-1] + "（数字 " + n + "，" + UNIT_NAMES[p] + "）");
+  }
+  return parts.join(" + ");
+}
+function decodeNote(m, d, amount) {
+  return "密押核准无误：" + MONTHS[m-1] + "（" + m + " 月）+ " + DAYS[d-1] + "（" + d + " 日）+ " + silverExplain(amount);
+}
+
+const $ = id => document.getElementById(id);
+const monthSel = $("month"), daySel = $("day");
+for (let m = 1; m <= 12; m++) {
+  const o = document.createElement("option");
+  o.value = m; o.textContent = m + " 月（" + MONTHS[m-1] + "）";
+  monthSel.appendChild(o);
+}
+for (let d = 1; d <= 30; d++) {
+  const o = document.createElement("option");
+  o.value = d; o.textContent = d + " 日（" + DAYS[d-1] + "）";
+  daySel.appendChild(o);
+}
+const cMonth = $("cMonth"), cDay = $("cDay");
+for (let i = 1; i <= 12; i++) cMonth.appendChild(new Option(i + " 月", i));
+for (let i = 1; i <= 30; i++) cDay.appendChild(new Option(i + " 日", i));
+
+/* ===== 音频控制 ===== */
+const bgm = $("bgm"), voice = $("voice");
+const BGM_VOL = 0.85, BGM_DUCK = 0.22;
+let bgmEnabled = true, fadeTimer = null;
+bgm.volume = 0;
+function fadeBgm(target, duration, onDone) {
+  if (fadeTimer) clearInterval(fadeTimer);
+  const start = bgm.volume, steps = Math.max(1, Math.round(duration / 50));
+  let i = 0;
+  fadeTimer = setInterval(() => {
+    i++;
+    bgm.volume = Math.max(0, Math.min(1, start + (target - start) * i / steps));
+    if (i >= steps) {
+      clearInterval(fadeTimer); fadeTimer = null;
+      if (onDone) onDone();
+    }
+  }, 50);
+}
+function startBgm() {
+  if (!bgmEnabled) return;
+  const p = bgm.play();
+  if (p && typeof p.catch === "function") p.catch(() => {});
+  fadeBgm(BGM_VOL, 800);
+}
+function stopBgm() { fadeBgm(0, 300, () => bgm.pause()); }
+function playVoice(src) {
+  if (!src) return;
+  voice.pause();
+  voice.src = src;
+  const onStart = () => { if (bgmEnabled && !bgm.paused) fadeBgm(BGM_DUCK, 250); };
+  const onEnd = () => { voice.removeEventListener("playing", onStart); voice.removeEventListener("ended", onEnd); voice.removeEventListener("error", onEnd); if (bgmEnabled) fadeBgm(BGM_VOL, 400); };
+  voice.addEventListener("playing", onStart);
+  voice.addEventListener("ended", onEnd);
+  voice.addEventListener("error", onEnd);
+  const p = voice.play();
+  if (p && typeof p.catch === "function") p.catch(() => {});
+}
+$("voiceBtn").addEventListener("click", () => playVoice(currentVoice));
+$("bgmToggle").addEventListener("click", () => {
+  bgmEnabled = !bgmEnabled;
+  $("bgmToggle").textContent = "音乐：" + (bgmEnabled ? "开" : "关");
+  $("bgmToggle").setAttribute("aria-pressed", String(bgmEnabled));
+  if (bgmEnabled) startBgm(); else stopBgm();
+});
+
+/* ===== 开场闸门 ===== */
+const gate = $("gate"), gateCover = $("gateCover"), gateEnd = $("gateEnd");
+const introVideo = $("introVideo"), mainWrap = $("mainWrap");
+let replayMode = false;
+document.body.classList.add("gate-on");
+
+$("gatePlay").addEventListener("click", () => {
+  gateCover.style.display = "none";
+  replayMode = false;
+  gate.classList.remove("replay");
+  introVideo.controls = false;
+  const p = introVideo.play();
+  if (p && typeof p.catch === "function") p.catch(() => {});
+});
+introVideo.addEventListener("play", () => { if (!bgm.paused) stopBgm(); });
+introVideo.addEventListener("ended", () => {
+  if (replayMode) { closeReplay(); return; }
+  gateEnd.classList.add("show");
+});
+$("enterBtn").addEventListener("click", () => {
+  gate.classList.add("fade-out");
+  mainWrap.style.display = "block";
+  $("tools").style.display = "flex";
+  document.body.classList.remove("gate-on");
+  window.scrollTo(0, 0);
+  saveState();
+  playStageGate(0, renderStage);
+  setTimeout(() => { gate.style.display = "none"; }, 750);
+});
+$("replayBtn").addEventListener("click", () => {
+  stopBgm();
+  replayMode = true;
+  gate.classList.add("replay");
+  gate.style.display = "flex";
+  gate.classList.remove("fade-out");
+  gateCover.style.display = "none";
+  gateEnd.classList.remove("show");
+  mainWrap.style.display = "none";
+  $("tools").style.display = "none";
+  document.body.classList.add("gate-on");
+  introVideo.controls = true;
+  introVideo.currentTime = 0;
+  window.scrollTo(0, 0);
+  const p = introVideo.play();
+  if (p && typeof p.catch === "function") p.catch(() => {});
+});
+function closeReplay() {
+  replayMode = false;
+  gate.classList.remove("replay");
+  introVideo.controls = false;
+  introVideo.pause();
+  gate.classList.add("fade-out");
+  mainWrap.style.display = "block";
+  $("tools").style.display = "flex";
+  document.body.classList.remove("gate-on");
+  startBgm();
+  setTimeout(() => { gate.style.display = "none"; }, 750);
+}
+$("gateReplayClose").addEventListener("click", closeReplay);
+
+/* ===== 每关前置视频闸门：先播角色视频，播完点按钮进关 ===== */
+let stageGateFinish = null;
+function playStageGate(idx, onDone) {
+  const src = STAGE_VIDEOS[idx];
+  skipAutoVoiceOnce = false;
+  if (!src) { onDone(); return; }
+  const gateEl = $("stageGate"), vid = $("stageVideo"), endEl = $("stageGateEnd");
+  const subEl = $("stageSub"), subText = $("stageSubText");
+  const sub = STAGE_SUBS[idx] || "";
+  let videoSettled = false, gateClosed = false;
+  const cleanup = () => {
+    vid.removeEventListener("ended", onEnded);
+    vid.removeEventListener("error", onError);
+    vid.pause();
+  };
+  const restore = () => {
+    document.body.classList.remove("gate-on");
+    $("tools").style.display = "flex";
+    startBgm();
+  };
+  const onError = () => {
+    if (videoSettled || gateClosed) return;
+    videoSettled = true;
+    gateClosed = true;
+    cleanup();
+    voice.pause();
+    subEl.classList.remove("show");
+    gateEl.style.display = "none";
+    restore();
+    stageGateFinish = null;
+    onDone();
+  };
+  const onEnded = () => {
+    if (videoSettled || gateClosed) return;
+    videoSettled = true;
+    cleanup();
+    endEl.classList.add("show");
+    skipAutoVoiceOnce = true;
+  };
+  stageGateFinish = () => {
+    if (gateClosed) return;
+    gateClosed = true;
+    cleanup();
+    subEl.classList.remove("show");
+    gateEl.classList.add("fade-out");
+    restore();
+    setTimeout(() => { gateEl.style.display = "none"; }, 700);
+    stageGateFinish = null;
+    onDone();
+  };
+  vid.poster = idx < TASKS.length ? TASKS[idx].portrait : "characters/jade-clerk.jpg";
+  vid.src = src;
+  vid.controls = false;
+  subText.textContent = sub;
+  subEl.classList.toggle("show", !!sub);
+  endEl.classList.remove("show");
+  gateEl.classList.remove("fade-out");
+  gateEl.style.display = "flex";
+  document.body.classList.add("gate-on");
+  $("tools").style.display = "none";
+  window.scrollTo(0, 0);
+  stopBgm();
+  vid.addEventListener("ended", onEnded);
+  vid.addEventListener("error", onError);
+  if (VIDEO_NEEDS_VOICE[idx]) playVoice(VIDEO_NEEDS_VOICE[idx]);
+  const p = vid.play();
+  if (p && typeof p.catch === "function") p.catch(onError);
+}
+$("stageEnterBtn").addEventListener("click", () => { if (stageGateFinish) stageGateFinish(); });
+
+/* ===== 密押表小窗与可拖动浮窗 ===== */
+const codeModal = $("codeModal"), codeBox = $("codeModalBox"), codeHandle = $("codeModalHandle");
+let codePos = null, codeDrag = null;
+function clampCodePos(x, y) {
+  const w = codeBox.offsetWidth || 520, h = codeBox.offsetHeight || 420;
+  const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
+  return {
+    x: Math.max(4, Math.min(x, Math.max(4, vw - w - 4))),
+    y: Math.max(4, Math.min(y, Math.max(4, vh - h - 4)))
+  };
+}
+function placeCodeModal() {
+  if (!codePos) codePos = clampCodePos((window.innerWidth || 1280) - (codeBox.offsetWidth || 520) - 16, 84);
+  codePos = clampCodePos(codePos.x, codePos.y);
+  codeBox.style.left = codePos.x + "px";
+  codeBox.style.top = codePos.y + "px";
+}
+codeHandle.addEventListener("pointerdown", e => {
+  if (!codeModal.classList.contains("show")) return;
+  placeCodeModal();
+  codeDrag = { sx: e.clientX, sy: e.clientY, ox: codePos.x, oy: codePos.y };
+  if (e.preventDefault) e.preventDefault();
+});
+if (window.addEventListener) {
+  window.addEventListener("pointermove", e => {
+    if (!codeDrag) return;
+    codePos = clampCodePos(codeDrag.ox + e.clientX - codeDrag.sx, codeDrag.oy + e.clientY - codeDrag.sy);
+    codeBox.style.left = codePos.x + "px";
+    codeBox.style.top = codePos.y + "px";
+  });
+  window.addEventListener("pointerup", () => { codeDrag = null; });
+  window.addEventListener("pointercancel", () => { codeDrag = null; });
+  window.addEventListener("resize", () => { if (codeModal.classList.contains("show")) placeCodeModal(); });
+}
+$("dock").addEventListener("click", () => {
+  $("dockTip").style.display = "none";
+  if (codeModal.classList.contains("show")) codeModal.classList.remove("show");
+  else { codeModal.classList.add("show"); placeCodeModal(); }
+});
+$("dockTip").addEventListener("click", () => $("dock").click());
+$("sourceBtn").addEventListener("click", () => $("sourceModal").classList.add("show"));
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).classList.remove("show")));
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (m.id !== "codeModal" && e.target === m) m.classList.remove("show"); }));
+
+/* ===== 关卡状态与本地进度存档 ===== */
+const SAVE_KEY = "rishengchang_save_v1";
+const STAGE_NAMES = ["上任第一笔", "鸮卣 · 小额存银", "晋侯猪尊 · 大额存银", "貘尊 · 汇兑验票", "雁鱼铜灯 · 兑银验票", "兽形觥 · 大额验票", "自由掌柜"];
+let stageIdx = 0;      // 0..TASKS.length-1 为任务；TASKS.length 为自由掌柜
+let passed = false;    // 当前任务密押是否已核准
+let currentVoice = "";
+let records = {};      // 已完成关卡的填表与汇票记录
+let freeBill = null;   // 自由掌柜生成的专属汇票
+let reviewIdx = null;  // 正在回看的已完成关卡，null 表示正常游玩
+let draft = null;      // 当前关卡的临时填写状态，切去回看再回来时不丢
+let huiShuiTotal = 0;  // 累计汇水（两）：仅开票关收取
+let luck = 100;        // 信用值：初始满值 100，办错扣 20
+let reputation = 0;    // 声望：主线办对、定期接单累积，决定票号星级
+let period = 0;        // 定期接单账期（从正月起）
+let orders = null;     // 当前账期的三张定期单据
+let orderStats = { done: 0, wrong: 0 }; // 定期接单统计
+let yearClosed = false; // 腊月是否已封账
+let yearFee = 0;        // 本年度累计汇水
+let yearWage = 0;       // 本年度已发月俸
+let activeOrderId = null; // 当前展开办理的单据
+let orderMsg = "";     // 当前单据的办理提示
+let silver = 0;        // 本号现银：汇水入账，用于聘请员工与发月俸
+let staff = [];        // 已雇员工 id
+let autoOn = false;    // 自动当值开关
+let autoTimer = null;  // 自动当值计时器
+let autoScheduled = false; // 防止同一拍重入
+let autoBusyId = null; // 自动当值正在办理的单据 id（同一单不可被双方同时接手）
+let staffListSig = null; // 员工卡片渲染签名：仅在雇佣状态变化时重建，避免头像反复重载闪烁
+let autoLog = "";      // 自动当值播报
+let skipAutoVoiceOnce = false; // 前置视频已带台词时，避免进关后重复播台词
+function autoVoice(delay) {
+  if (skipAutoVoiceOnce) { skipAutoVoiceOnce = false; return; }
+  setTimeout(() => playVoice(currentVoice), delay);
+}
+
+// 阶梯汇水：不满千两收 4 两；1000–9999 两每千两 3 两；1 万两以上每千两 2 两（不足千两按千两进）
+function huiShuiOf(amount) {
+  if (amount < 1000) return 4;
+  if (amount < 10000) return Math.ceil(amount / 1000) * 3;
+  return Math.ceil(amount / 1000) * 2;
+}
+/* 开场已接过掌柜印，星级只代表执掌票号后累积的声望与字号口碑，不是职位升迁 */
+const STAR_LEVELS = [
+  { need: 0,   name: "新任掌柜", perk: "刚接掌柜印，照密押表办票" },
+  { need: 100, name: "稳健掌柜", perk: "定期单可能出现加急票，汇水加五成" },
+  { need: 260, name: "精明掌柜", perk: "定期接单每单声望额外 +10" },
+  { need: 500, name: "名震晋中", perk: "定期单办错只扣 10 点信用值" },
+  { need: 900, name: "汇通天下", perk: "执掌全号，名震汇兑" }
+];
+function starLevel() {
+  let lv = 0;
+  for (let i = 0; i < STAR_LEVELS.length; i++) if (reputation >= STAR_LEVELS[i].need) lv = i;
+  return lv;
+}
+function starText(lv) {
+  return "★".repeat(lv + 1) + "☆".repeat(4 - lv) + " " + STAR_LEVELS[lv].name;
+}
+function gainRep(n) {
+  const before = starLevel();
+  reputation += n;
+  const after = starLevel();
+  if (after > before) {
+    $("starNotice").textContent = "★ 掌柜声望晋升：" + starText(after) + " · 新权益：" + STAR_LEVELS[after].perk;
+    $("starNotice").classList.add("show");
+  }
+  renderLedger();
+  saveState();
+}
+function loseRep(n) {
+  reputation = Math.max(0, reputation - n);
+  renderLedger();
+  saveState();
+}
+function renderLedger(flash) {
+  const feeEl = $("ledgerFee"), luckEl = $("ledgerLuck");
+  feeEl.textContent = String(huiShuiTotal);
+  $("ledgerSilver").textContent = String(silver);
+  luckEl.textContent = String(luck);
+  $("ledgerRep").textContent = String(reputation);
+  $("ledgerStar").textContent = starText(starLevel());
+  $("ledgerSummary").textContent = "本号累计汇水 " + huiShuiTotal + " 两 · 信用值 " + luck +
+    " · 声望 " + reputation + " · " + starText(starLevel()) + " · 定期办妥 " + orderStats.done + " 单";
+  if (flash) {
+    const el = flash === "fee" ? feeEl : luckEl;
+    el.classList.remove("hit");
+    void el.offsetWidth;
+    el.classList.add("hit");
+  }
+}
+function loseLuck() {
+  luck = Math.max(0, luck - 20);
+  renderLedger("luck");
+  saveState();
+}
+
+function isDone(i) {
+  if (i >= TASKS.length) return !!freeBill;
+  return !!records[i];
+}
+function saveState() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      seenIntro: true, stageIdx, records,
+      customDeck, customMonths: customDeck.months,
+      freeBill, bgmOn: bgmEnabled, huiShuiTotal, silver, luck,
+      reputation, period, orders, orderStats, staff, autoOn,
+      yearClosed, yearFee, yearWage
+    }));
+  } catch (e) {}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+function renderProgress() {
+  const total = TASKS.length + 1;
+  let html = "";
+  for (let i = 0; i < total; i++) {
+    const cls = (i < stageIdx || isDone(i)) ? "done" : (i === stageIdx ? "now" : "");
+    html += "<i class='" + cls + "'></i>";
+  }
+  const at = reviewIdx === null ? stageIdx : reviewIdx;
+  $("progressLine").innerHTML = html + "<span>" + (at < TASKS.length ? "第 " + (at+1) + " / " + total + " 关" : "最终关 · 自由掌柜") + "</span>";
+}
+
+function renderStageNav() {
+  const total = TASKS.length + 1;
+  let html = "";
+  for (let i = 0; i < total; i++) {
+    const done = isDone(i);
+    const isCurrent = (i === stageIdx);
+    const isViewing = (reviewIdx === i);
+    const disabled = !done && !isCurrent;
+    const cls = isViewing ? "viewing" : (isCurrent ? "now" : (done ? "done" : ""));
+    const mark = isCurrent ? " · 当前" : (done ? " ✓" : "");
+    html += "<button type='button' class='" + cls + "' data-stage='" + i + "'" + (disabled ? " disabled" : "") + ">" + (i + 1) + ". " + STAGE_NAMES[i] + mark + "</button>";
+  }
+  $("stageNav").innerHTML = html;
+  $("stageNav").querySelectorAll("button[data-stage]").forEach(b => {
+    b.addEventListener("click", () => {
+      captureDraft();
+      const i = Number(b.dataset.stage);
+      reviewIdx = (i === stageIdx) ? null : i;
+      renderStage();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    });
+  });
+}
+
+function captureDraft() {
+  if (reviewIdx !== null || stageIdx >= TASKS.length || draft) return;
+  if (TASKS[stageIdx].mode === "verify") {
+    draft = { stageIdx, mode: "verify" };
+  } else {
+    draft = { stageIdx, mode: "issue", m: Number(monthSel.value), d: Number(daySel.value), a: Number($("amount").value), code: null };
+  }
+}
+
+function renderBill(code, meta, ok, slotId, voided) {
+  const foot = voided ? meta.replace(/(汇银\s*\d+\s*两)/, "<span class='bill-strike'>$1</span>") : meta;
+  $(slotId || "billSlot").innerHTML =
+    "<div class='bill" + (ok ? " ok-flash" : "") + (voided ? " voided" : "") + "'>" +
+      "<div class='bill-top'><span class='bill-title'>日升昌汇票</span><span class='bill-no'>" + (voided ? "已兑付" : "凭票汇兑") + "</span></div>" +
+      "<div class='bill-code'>" + code + "</div>" +
+      "<div class='bill-foot'><span>" + foot + "</span><span class='bill-seal'>日升昌记</span></div>" +
+      (voided ? "<div class='bill-void-mark'>无用</div>" : "") +
+    "</div>";
+}
+
+function verifyExplain(t) {
+  return t.explain + (t.voidAfterPay
+    ? " 依票号规矩，已在此票上批「无用」二字、以墨笔勾销所汇金额，当晚核对后统一焚毁，一票只兑一次。"
+    : "");
+}
+function setFormLocked(locked) {
+  monthSel.disabled = locked; daySel.disabled = locked; $("amount").disabled = locked;
+  $("genBtn").disabled = locked; $("payBtn").disabled = locked; $("refuseBtn").disabled = locked;
+}
+
+function renderStage() {
+  const rev = (reviewIdx !== null && reviewIdx !== stageIdx && isDone(reviewIdx)) ? reviewIdx : null;
+  reviewIdx = rev;
+  const idx = rev === null ? stageIdx : rev;
+  const reviewing = rev !== null;
+
+  renderProgress();
+  renderStageNav();
+  renderLedger();
+  $("verifyPanel").classList.remove("show");
+  $("verifyMsg").textContent = "";
+  $("verifyMsg").className = "msg";
+  $("nextBar").classList.remove("show");
+  $("msg").textContent = "";
+  $("msg").className = "msg";
+  passed = false;
+  setFormLocked(reviewing);
+  if (idx >= TASKS.length && !reviewing && autoOn) scheduleAuto(600);
+  else pauseAuto();
+
+  if (idx >= TASKS.length) {
+    $("scene").style.display = "none";
+    $("taskArea").style.display = "none";
+    $("freeArea").style.display = "block";
+    currentVoice = "";
+    skipAutoVoiceOnce = false;
+    renderDeckTabs();
+    loadDeckPartToInput();
+    renderDeckPreview();
+    $("customEncode").style.display = "block";
+    $("freeMsg").className = "msg";
+    $("freeMsg").textContent = "";
+    $("cMsg").className = "msg";
+    $("cMsg").textContent = "";
+    if (freeBill && freeBill.m) {
+      cMonth.value = String(freeBill.m); cDay.value = String(freeBill.d); $("cAmount").value = String(freeBill.a);
+      renderBill(freeBill.code, freeBill.meta, false, "freeBillSlot");
+      $("doneBanner").classList.add("show");
+    } else if (freeBill) {
+      renderBill(freeBill.code, freeBill.meta, false, "freeBillSlot");
+      $("doneBanner").classList.add("show");
+    } else {
+      $("freeBillSlot").innerHTML = "<p class='bill-empty'>填好日期与银两，即时开出汇票</p>";
+      $("doneBanner").classList.remove("show");
+    }
+    renderOrders();
+    return;
+  }
+  const t = TASKS[idx];
+  const rec = reviewing ? records[idx] : null;
+  const isVerify = t.mode === "verify";
+  $("issuePanel").style.display = isVerify ? "none" : "block";
+  $("verifyPanel").classList.toggle("show", isVerify);
+  $("scene").style.display = "block";
+  $("taskArea").style.display = "grid";
+  $("freeArea").style.display = "none";
+  $("portrait").src = t.portrait;
+  $("speaker").textContent = t.speaker;
+  $("bubble").textContent = t.line;
+  const m = rec ? rec.m : t.m, d = rec ? rec.d : t.d, a = rec ? rec.a : t.a;
+  $("taskStrip").innerHTML = "<span>业务：</span><strong>" + t.business + "</strong><span>· " + m + " 月 " + d + " 日 · 汇银 " + a + " 两</span>";
+  $("billSlot").innerHTML = "<p class='bill-empty'>填写日期与银两<br>点击「生成密押」开出汇票</p>";
+  monthSel.value = String(m); daySel.value = String(d); $("amount").value = String(a);
+  currentVoice = t.voice;
+
+  if (isVerify) {
+    const meta = t.m + " 月 " + t.d + " 日 · 汇银 " + t.a + " 两";
+    $("verifyTicket").innerHTML = "来票密押：<span>" + t.ticketCode + "</span>";
+    const voided = !!t.voidAfterPay && (
+      (reviewing && rec && rec.verdict === "pay") ||
+      (draft && draft.stageIdx === stageIdx && draft.verdict === "pay")
+    );
+    renderBill(t.ticketCode, meta, false, "billSlot", voided);
+    if (reviewing && rec) {
+      passed = true;
+      $("verifyMsg").className = "msg ok";
+      $("verifyMsg").textContent = verifyExplain(t);
+    } else if (draft && draft.stageIdx === stageIdx && draft.verdict) {
+      const correct = (draft.verdict === (t.valid ? "pay" : "refuse"));
+      passed = correct;
+      $("verifyMsg").className = correct ? "msg ok" : "msg err";
+      $("verifyMsg").textContent = correct ? verifyExplain(t) : (t.wrongExplain + "（信用值 -20）");
+      if (correct) $("nextBar").classList.add("show");
+    } else {
+      autoVoice(350);
+    }
+    return;
+  }
+
+  if (reviewing && rec) {
+    passed = true;
+    renderBill(rec.code, m + " 月 " + d + " 日 · 汇银 " + a + " 两", false);
+    $("msg").textContent = "本关已完成，" + decodeNote(m, d, a);
+    $("msg").className = "msg ok";
+  } else if (draft && draft.stageIdx === stageIdx) {
+    monthSel.value = String(draft.m); daySel.value = String(draft.d); $("amount").value = String(draft.a);
+    if (draft.code) {
+      passed = true;
+      renderBill(draft.code, draft.meta, draft.ok);
+      $("msg").textContent = decodeNote(draft.m, draft.d, draft.a);
+      $("msg").className = "msg ok";
+      if (draft.nextShown) {
+        $("nextBar").classList.add("show");
+        $("nextBtn").textContent = (stageIdx === TASKS.length - 1) ? "进入自由掌柜 →" : "下一笔业务 →";
+      }
+    }
+  } else {
+    draft = null;
+    monthSel.value = "1"; daySel.value = "1"; $("amount").value = "10";
+    autoVoice(350);
+  }
+}
+
+$("genBtn").addEventListener("click", () => {
+  const m = Number(monthSel.value), d = Number(daySel.value);
+  const amount = Number($("amount").value);
+  const msg = $("msg");
+  msg.className = "msg";
+  if (!Number.isInteger(amount) || amount < 10 || amount > 99999) {
+    msg.textContent = "请输入 10 到 99999 之间的整数银两。";
+    msg.classList.add("err"); return;
+  }
+  const code = encode(m, d, amount);
+  const meta = m + " 月 " + d + " 日 · 汇银 " + amount + " 两";
+  const t = TASKS[stageIdx];
+  const ok = (code === encode(t.m, t.d, t.a));
+  renderBill(code, meta, ok);
+  if (!ok) {
+    loseLuck();
+    msg.textContent = "密押与账房底账不符，请对照右上角密押表重新核对。（信用值 -20）";
+    msg.classList.add("err");
+    $("nextBar").classList.remove("show");
+    return;
+  }
+  const firstPass = !records[stageIdx];
+  passed = true;
+  records[stageIdx] = { m, d, a: amount, code };
+  draft = { stageIdx, mode: "issue", m, d, a: amount, code, meta, ok: true, nextShown: true };
+  let fee = 0;
+  if (firstPass) {
+    fee = huiShuiOf(amount);
+    huiShuiTotal += fee;
+    silver += fee;
+    gainRep(30);
+    renderLedger("fee");
+  }
+  saveState();
+  renderStageNav();
+  msg.textContent = decodeNote(m, d, amount) + "，收汇水 " + fee + " 两。";
+  msg.classList.add("ok");
+  $("nextBar").classList.add("show");
+  $("nextBtn").textContent = (stageIdx === TASKS.length - 1) ? "进入自由掌柜 →" : "下一笔业务 →";
+});
+
+function handleVerdict(verdict) {
+  if (reviewIdx !== null || stageIdx >= TASKS.length) return;
+  const t = TASKS[stageIdx];
+  if (t.mode !== "verify") return;
+  const correct = (verdict === (t.valid ? "pay" : "refuse"));
+  const vm = $("verifyMsg");
+  vm.className = "msg " + (correct ? "ok" : "err");
+  vm.textContent = correct ? verifyExplain(t) : t.wrongExplain;
+  draft = { stageIdx, mode: "verify", verdict };
+  if (!correct) {
+    loseLuck();
+    vm.textContent += "（信用值 -20）";
+    passed = false;
+    $("nextBar").classList.remove("show");
+    return;
+  }
+  passed = true;
+  if (t.voidAfterPay && verdict === "pay") {
+    renderBill(t.ticketCode, t.m + " 月 " + t.d + " 日 · 汇银 " + t.a + " 两", false, "billSlot", true);
+  }
+  const firstPass = !records[stageIdx];
+  records[stageIdx] = { m: t.m, d: t.d, a: t.a, code: t.ticketCode, verdict };
+  if (firstPass) gainRep(30);
+  saveState();
+  renderStageNav();
+  $("nextBar").classList.add("show");
+  $("nextBtn").textContent = (stageIdx === TASKS.length - 1) ? "进入自由掌柜 →" : "下一笔业务 →";
+}
+$("payBtn").addEventListener("click", () => handleVerdict("pay"));
+$("refuseBtn").addEventListener("click", () => handleVerdict("refuse"));
+
+$("nextBtn").addEventListener("click", () => {
+  if (!passed) return;
+  stageIdx++;
+  reviewIdx = null;
+  draft = null;
+  saveState();
+  playStageGate(stageIdx, () => {
+    renderStage();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+});
+$("resetBtn").addEventListener("click", () => {
+  if (!window.confirm("清空游戏进度、从头开始？已过关的记录会全部清除。")) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  window.location.reload();
+});
+
+/* ===== 自由掌柜 ===== */
+function partInfo() { return DECK_PARTS.find(p => p.key === activeDeckPart); }
+function renderDeckTabs() {
+  let html = "";
+  for (const p of DECK_PARTS) {
+    const on = activeDeckPart === p.key;
+    html += "<button type='button' class='deck-tab" + (on ? " on" : "") + "' data-part='" + p.key + "'>" +
+      p.name + "<span class='deck-tag'>" + (customDeck[p.key] ? "已改" : "原版") + "</span></button>";
+  }
+  $("deckTabs").innerHTML = html;
+  $("deckTabs").querySelectorAll("button[data-part]").forEach(b => {
+    b.addEventListener("click", () => {
+      activeDeckPart = b.dataset.part;
+      loadDeckPartToInput();
+      renderDeckTabs();
+      $("freeMsg").className = "msg";
+      $("freeMsg").textContent = "";
+    });
+  });
+}
+function loadDeckPartToInput() {
+  const p = partInfo();
+  $("customMonths").value = customDeck[p.key] || p.orig;
+  $("deckLabel").textContent = p.label;
+  $("customMonths").placeholder = p.placeholder;
+  $("deckHint").textContent = "当前" + p.name + (customDeck[p.key] ? "：已另立口诀" : "：沿用日升昌原口诀") +
+    "，共 " + p.len + " 字，纯汉字且不重复；改好后点「立下这一部分口诀」。";
+}
+function renderDeckPreview() { renderDockViews(); }
+/* 右上角密押表小窗与完整密押表弹窗：随自编口诀实时同步 */
+const DECK_TABLE_ROWS = [
+  { key:"months", name:"月份", group:6, map:"12 字依次对应 1–12 月", orig:"谨防假票冒取，勿忘细视书章" },
+  { key:"days", name:"日期", group:5, map:"30 字依次对应 1–30 日", orig:"堪笑世情薄，天道最公平，昧心图自利，阴谋害他人，善恶总有报，到头必分明" },
+  { key:"digits", name:"银两数字字", group:5, map:"10 字依次对应 1–10，逐位取「数字字」", orig:"赵氏连城璧，由来天下传" },
+  { key:"units", name:"银两字数", group:0, map:"依次对应 万、千、百、十，跟在数字字之后", orig:"国宝流通" }
+];
+function verseText(str, group) {
+  if (!group) return str;
+  const out = [];
+  for (let i = 0; i < str.length; i += group) out.push(str.slice(i, i + group));
+  return out.join("，");
+}
+function renderDockViews() {
+  const deck = currentDeck();
+  const changed = DECK_PARTS.filter(p => !!customDeck[p.key]).length;
+  $("dockTitle").innerHTML = changed ? "密押表<em>" + changed + "/4改</em>" : "密押表";
+  const dockVals = [
+    ["月", deck.months.join(""), !!customDeck.months],
+    ["日", deck.days.join(""), !!customDeck.days],
+    ["数", deck.digits.join(""), !!customDeck.digits],
+    ["位", [deck.units[4], deck.units[3], deck.units[2], deck.units[1]].join(""), !!customDeck.units]
+  ];
+  $("dockLines").innerHTML = dockVals.map(([k, txt, isNew]) =>
+    "<span>" + k + " " + (txt.length > 4 ? txt.slice(0, 4) + "…" : txt) + (isNew ? "<em>改</em>" : "") + "</span>"
+  ).join("");
+  $("codeModalTitle").textContent = changed ? "我的密押表（当前生效）" : "日升昌密押表（本号旧制）";
+  $("codeModalBody").innerHTML = DECK_TABLE_ROWS.map(r => {
+    const txt = r.key === "units"
+      ? [deck.units[4], deck.units[3], deck.units[2], deck.units[1]].join("")
+      : deck[r.key].join("");
+    return "<tr><td>" + r.name + "</td><td>" + verseText(txt, r.group) +
+      (customDeck[r.key] ? " <b class='deck-changed'>已改</b>" : "") + "</td><td>" + r.map + "</td></tr>";
+  }).join("");
+  const origEl = $("codeModalOrig");
+  if (changed) {
+    origEl.style.display = "block";
+    origEl.innerHTML = "<b>日升昌原口诀（主线六关沿用）：</b>" +
+      DECK_TABLE_ROWS.map(r => r.name + "「" + r.orig + "」").join("；") + "。";
+  } else {
+    origEl.style.display = "none";
+    origEl.innerHTML = "";
+  }
+}
+function renderFreeBill(withMsg) {
+  const m = Number(cMonth.value) || 1, d = Number(cDay.value) || 1, a = Number($("cAmount").value);
+  const msg = $("cMsg");
+  if (!Number.isInteger(a) || a < 10 || a > 99999) {
+    msg.className = "msg err";
+    msg.textContent = "请输入 10 到 99999 之间的整数银两。";
+    return;
+  }
+  const code = encode(m, d, a, currentDeck());
+  const meta = m + " 月 " + d + " 日 · 汇银 " + a + " 两";
+  renderBill(code, meta, true, "freeBillSlot");
+  const firstFree = !freeBill;
+  freeBill = { code, meta, m, d, a };
+  if (firstFree) gainRep(20);
+  saveState();
+  renderStageNav();
+  $("doneBanner").classList.add("show");
+  msg.className = withMsg ? "msg ok" : "msg";
+  msg.textContent = withMsg ? "已用你的口诀开出汇票：" + code + "。" : "";
+}
+$("makeDeck").addEventListener("click", () => {
+  const p = partInfo();
+  const raw = $("customMonths").value.replace(/\s+/g, "");
+  const msg = $("freeMsg");
+  msg.className = "msg";
+  if (raw.length !== p.len || !/^[\u4e00-\u9fa5]+$/.test(raw)) {
+    msg.textContent = "请输入正好 " + p.len + " 个汉字，不含标点与空格。";
+    msg.classList.add("err"); return;
+  }
+  if (new Set(raw.split("")).size !== raw.length) {
+    msg.textContent = p.len + " 个字不能重复，请换掉重复的字。";
+    msg.classList.add("err"); return;
+  }
+  const sameAsOrig = (raw === p.orig);
+  customDeck[p.key] = sameAsOrig ? null : raw;
+  refreshOrdersForDeck();
+  saveState();
+  renderDeckTabs();
+  renderDeckPreview();
+  loadDeckPartToInput();
+  msg.textContent = sameAsOrig ? p.name + "沿用日升昌原口诀。" : p.name + "密押已立，本号从此按新口诀办票。";
+  msg.classList.add("ok");
+  renderFreeBill(false);
+});
+$("resetDeckPart").addEventListener("click", () => {
+  customDeck[activeDeckPart] = null;
+  refreshOrdersForDeck();
+  saveState();
+  renderDeckTabs();
+  renderDeckPreview();
+  loadDeckPartToInput();
+  $("freeMsg").className = "msg ok";
+  $("freeMsg").textContent = partInfo().name + "已恢复日升昌原口诀。";
+  renderFreeBill(false);
+});
+["cMonth", "cDay", "cAmount"].forEach(id => {
+  $(id).addEventListener("change", () => renderFreeBill(false));
+  $(id).addEventListener("input", () => renderFreeBill(false));
+});
+$("cGen").addEventListener("click", () => renderFreeBill(true));
+$("autoToggle").addEventListener("click", toggleAuto);
+
+/* ===== 定期接单与票号星级 ===== */
+const PERIOD_MONTHS = ["正月","二月","三月","四月","五月","六月","七月","八月","九月","十月","冬月","腊月"];
+const ORDER_CLIENTS = ["鸮卣","晋侯猪尊","貘尊","雁鱼铜灯","兽形觥","晋侯鸟尊","侯马盟书账房先生"];
+function seeded(n) { const x = Math.sin(n * 9301 + 49297) * 233280; return x - Math.floor(x); }
+function allMainDone() {
+  for (let i = 0; i < TASKS.length; i++) if (!isDone(i)) return false;
+  return true;
+}
+function makeOrders(p) {
+  const deck = currentDeck();
+  const lv = starLevel();
+  const list = [];
+  for (let i = 0; i < 3; i++) {
+    const s = p * 31 + i * 7 + 13;
+    const m = 1 + Math.floor(seeded(s) * 12);
+    const d = 1 + Math.floor(seeded(s + 1) * 30);
+    const tier = Math.min(2, p);
+    const band = Math.min(5, Math.floor(seeded(s + 2) * 4) + tier);
+    const a = [80, 600, 2400, 6800, 15000, 26000][band];
+    const type = i === 1 ? "verify" : "issue"; // 每期固定两张开票 + 一张验票，收入不随奇偶账期起伏
+    const code = encode(m, d, a, deck);
+    let ticket = code, valid = true;
+    if (type === "verify" && seeded(s + 3) < 0.55) {
+      const chars = code.split("");
+      const pos = chars.length - 2; // 仿主线伪票，只改末位「位数」一字
+      const alt = Object.values(UNITS).find(c => c !== chars[pos]) || "宝";
+      chars[pos] = alt;
+      ticket = chars.join("");
+      valid = false;
+    }
+    list.push({
+      id: "p" + p + "-" + i, type, m, d, a, code, ticket, valid,
+      client: ORDER_CLIENTS[(p * 3 + i) % ORDER_CLIENTS.length],
+      urgent: lv >= 1 && i === 2 && seeded(s + 4) < 0.75,
+      status: "pending", fee: 0, rep: 0, note: ""
+    });
+  }
+  return list;
+}
+function ensureOrders() {
+  if (!orders || !Array.isArray(orders) || orders.length !== 3) {
+    orders = makeOrders(period);
+    saveState();
+  }
+}
+function orderFee(o) {
+  return o.type === "verify" ? 0 : Math.round(huiShuiOf(o.a) * (o.urgent ? 1.5 : 1));
+}
+function orderRep(o) {
+  return (o.type === "issue" ? 25 : 30) + (starLevel() >= 2 ? 10 : 0);
+}
+function orderPenalty() { return starLevel() >= 3 ? 10 : 20; }
+function orderFail() {
+  luck = Math.max(0, luck - orderPenalty());
+  renderLedger("luck");
+  loseRep(10);
+  orderStats.wrong++;
+  saveState();
+}
+/* ===== 票号雇工与自动当值：与掌柜并行办单，同一单不争抢 ===== */
+const STAFF = [
+  { id:"clerk", name:"账房先生", role:"账房", portrait:"characters/jade-clerk.jpg",
+    fee:60, wage:6, can:"你接开票单时自动填好密押，仍由你核准", auto:false },
+  { id:"xiaoyou", name:"鸮卣", role:"跑街", portrait:"characters/xiao-you.jpg",
+    fee:140, wage:12, can:"自动办妥开票单并收汇水", auto:true, types:["issue"] },
+  { id:"mozun", name:"貘尊", role:"验押", portrait:"characters/mo-zun.jpg",
+    fee:220, wage:16, can:"自动核验验票单，兑银批「无用」或拒付", auto:true, types:["verify"] }
+];
+function hasStaff(id) { return staff.indexOf(id) !== -1; }
+function staffBaseWages() { return STAFF.reduce((sum, s) => sum + (hasStaff(s.id) ? s.wage : 0), 0); }
+function periodIncome() { return (orders || []).reduce((s, o) => s + orderFee(o), 0); }
+function staffWages() {
+  const base = staffBaseWages();
+  if (!base) return 0;
+  const rising = base + Math.min(period, 11) * 4; // 名义月俸每过一账期递增 4 两
+  const cap = Math.floor(periodIncome() * 0.7);   // 实发不超过本期汇水七成，保证每账期都有正结余
+  return Math.min(rising, cap);
+}
+function staffWorkerFor(o) {
+  return STAFF.find(s => s.auto && hasStaff(s.id) && s.types.indexOf(o.type) !== -1);
+}
+function canAutoHandle(o) { return !!staffWorkerFor(o); }
+function autoInterval() { return starLevel() >= 2 ? 300 : 4000; }
+function pauseAuto() {
+  if (autoTimer) clearTimeout(autoTimer);
+  autoTimer = null;
+  autoScheduled = false;
+}
+function scheduleAuto(delay) {
+  if (!autoOn || autoScheduled) return;
+  autoScheduled = true;
+  autoTimer = setTimeout(() => { autoScheduled = false; autoTick(); }, delay === undefined ? autoInterval() : delay);
+}
+function autoTick() {
+  autoTimer = null;
+  if (!autoOn || !allMainDone()) { pauseAuto(); return; }
+  ensureOrders();
+  // 只接手掌柜当前没展开、也没被自己占用的待办单，双方并行不抢单
+  const o = orders.find(x => x.status === "pending" && x.id !== activeOrderId && x.id !== autoBusyId && canAutoHandle(x));
+  if (o) {
+    autoBusyId = o.id;
+    const s = staffWorkerFor(o), who = s.role + s.name;
+    const note = o.type === "issue"
+      ? who + "照密押表开出汇票：" + o.code
+      : (o.valid ? who + "核准兑银并批「无用」" : who + "识破伪票，拒付留凭");
+    completeOrder(o, note);
+    autoBusyId = null;
+    autoLog = "自动当值 · " + note;
+    renderOrders();
+    scheduleAuto();
+    return;
+  }
+  if (orders.every(x => x.status === "done")) {
+    // 账期结转一律须掌柜亲自确认，伙计只办单、不换账期
+    pauseAuto();
+    autoBusyId = null;
+    autoLog = period >= 11
+      ? "自动当值 · 腊月三单已办妥，请掌柜确认「腊月封账 · 结算本年」"
+      : "自动当值 · 本期三单已办妥，自动暂停，请掌柜确认「结转下一账期」后再开工";
+    renderOrders();
+    saveState();
+    return;
+  }
+  if (activeOrderId === null) autoLog = "自动当值 · 余下单据需掌柜亲自办理，或聘请对应伙计";
+  renderOrders();
+  scheduleAuto();
+}
+function toggleAuto() {
+  if (!STAFF.some(s => s.auto && hasStaff(s.id))) return;
+  autoOn = !autoOn;
+  if (autoOn) {
+    autoLog = "自动当值已开 · 与掌柜并行办单，各办各的单 · " + (starLevel() >= 2 ? "精明掌柜，快速结清" : "每 4 秒办一单");
+    scheduleAuto(200);
+  } else {
+    pauseAuto();
+    autoBusyId = null;
+    autoLog = "自动当值已关 · 全部业务由掌柜亲自办理";
+  }
+  renderOrders();
+  saveState();
+}
+function hireStaff(id) {
+  const s = STAFF.find(x => x.id === id);
+  if (!s || hasStaff(id) || silver < s.fee) return;
+  silver -= s.fee;
+  staff.push(id);
+  autoLog = "已聘" + s.role + s.name + "，聘银 " + s.fee + " 两 · 每账期月俸 " + s.wage + " 两";
+  renderLedger();
+  renderOrders();
+  saveState();
+  if (autoOn) scheduleAuto(200);
+}
+function renderStaff() {
+  $("staffSub").textContent = "本号现银 " + silver + " 两 · 已雇 " + staff.length + " / 3 位 · 本月月俸 " + staffWages() + " 两（每账期递增 4 两，不超过本期汇水七成）";
+  $("autoRate").textContent = "节奏：" + (starLevel() >= 2 ? "快速结清" : "4 秒 / 单") + "（三星起提速）";
+  const canToggle = STAFF.some(s => s.auto && hasStaff(s.id));
+  const btn = $("autoToggle");
+  const waitingNext = autoOn && orders && orders.every(x => x.status === "done") && !yearClosed;
+  btn.textContent = "自动当值：" + (autoOn ? (waitingNext ? "开 · 待确认结转" : "开") : "关");
+  btn.setAttribute("aria-pressed", autoOn ? "true" : "false");
+  btn.disabled = !canToggle;
+  btn.title = canToggle ? "" : "先聘请跑街或验押，方可开启自动当值";
+  const list = $("staffList");
+  const sig = staff.join(",");
+  if (staffListSig !== sig) {
+    staffListSig = sig;
+    let html = "";
+    for (const s of STAFF) {
+      const hired = hasStaff(s.id);
+      html += "<div class='staff-card" + (hired ? " hired" : "") + "'>" +
+        "<img class='staff-face' src='" + s.portrait + "' alt='" + s.name + "'>" +
+        "<div class='staff-info'>" +
+          "<div class='staff-name'>" + s.name + "<span class='staff-role'>" + s.role + "</span></div>" +
+          "<p class='staff-can'>" + s.can + "</p>" +
+          "<p class='staff-cost'>聘银 " + s.fee + " 两 · 月俸 " + s.wage + " 两</p>" +
+          (hired
+            ? "<span class='hired-tag'>已在号中</span>"
+            : "<button type='button' class='ghost' data-sid='" + s.id + "'" + (silver < s.fee ? " disabled" : "") + ">聘请（" + s.fee + " 两）</button>") +
+        "</div></div>";
+    }
+    list.innerHTML = html;
+    list.querySelectorAll("button[data-sid]").forEach(b => {
+      b.addEventListener("click", () => hireStaff(b.dataset.sid));
+    });
+  } else {
+    // 现银变动只更新聘请按钮的可购状态，不重建头像图片
+    list.querySelectorAll("button[data-sid]").forEach(b => {
+      const s = STAFF.find(x => x.id === b.dataset.sid);
+      if (s) b.disabled = silver < s.fee;
+    });
+  }
+  $("staffLog").textContent = autoLog || "自动当值开着也能亲自办单，伙计只接手你没在办的单据；账期结转须掌柜亲自确认。";
+}
+function completeOrder(o, note) {
+  o.status = "done";
+  o.fee = orderFee(o);
+  o.rep = orderRep(o);
+  o.note = note;
+  huiShuiTotal += o.fee;
+  silver += o.fee;
+  yearFee += o.fee;
+  orderStats.done++;
+  if (activeOrderId === o.id) { activeOrderId = null; orderMsg = ""; }
+  gainRep(o.rep);
+  renderLedger("fee");
+  saveState();
+}
+function orderButtonsHtml(o) {
+  if (o.status === "done") return "";
+  if (activeOrderId !== o.id) {
+    return "<div class='order-actions'><button type='button' data-oid='" + o.id + "' data-act='open'>接这一单</button></div>";
+  }
+  if (o.type === "issue") {
+    const clerk = hasStaff("clerk");
+    return "<div class='order-form'>" +
+      "<label for='orderCodeInput'>" + (clerk ? "账房已代填密押，请核准后开票" : "按密押表写出密押（纯汉字，不留空格）") + "</label>" +
+      "<input id='orderCodeInput' type='text' autocomplete='off' placeholder='输入密押'" + (clerk ? " value='" + o.code + "'" : "") + ">" +
+      "<div class='order-actions'><button type='button' data-oid='" + o.id + "' data-act='issue'>验押开票</button>" +
+      "<button type='button' data-oid='" + o.id + "' data-act='cancel'>暂不办</button></div>" +
+      "<p class='order-msg'>" + orderMsg + "</p></div>";
+  }
+  return "<div class='order-form'>" +
+    "<label>来票密押</label><div class='order-ticket'>" + o.ticket + "</div>" +
+    "<div class='order-actions'><button type='button' data-oid='" + o.id + "' data-act='pay'>兑银</button>" +
+    "<button type='button' data-oid='" + o.id + "' data-act='refuse'>拒付</button></div>" +
+    "<p class='order-msg'>" + orderMsg + "</p></div>";
+}
+function renderOrders() {
+  if (!allMainDone()) { $("orderSection").style.display = "none"; return; }
+  // 自动办单触发重绘时，保住掌柜手里的输入内容与光标，绝不打断正在办的单
+  const inpBefore = $("orderCodeInput");
+  const keepVal = inpBefore ? inpBefore.value : null;
+  const keepFocus = !!(inpBefore && document.activeElement === inpBefore);
+  const caret = keepFocus ? inpBefore.selectionStart : null;
+  $("orderSection").style.display = "block";
+  ensureOrders();
+  const lv = starLevel();
+  const done = orders.filter(o => o.status === "done").length;
+  const nextNeed = lv < STAR_LEVELS.length - 1 ? STAR_LEVELS[lv + 1].need : null;
+  $("orderSub").textContent = "第 " + (period + 1) + " 账期 · " + PERIOD_MONTHS[period % 12] +
+    " · 本期办妥 " + done + " / 3 单 · 照密押表办票";
+  $("starBox").innerHTML = "<div class='stars'>" + "★".repeat(lv + 1) + "☆".repeat(4 - lv) + "</div>" +
+    "<div class='star-title'>" + starText(lv) + " · 声望 " + reputation + "</div>" +
+    "<div class='star-perk'>" + STAR_LEVELS[lv].perk +
+    (nextNeed !== null ? "<br>距下一星还差 " + (nextNeed - reputation) + " 声望" : "<br>已臻最高星") + "</div>";
+  let html = "";
+  for (const o of orders) {
+    const tag = o.type === "issue" ? "开票" : "验票";
+    const urgentTag = o.urgent ? "<span class='order-tag urgent'>加急 · 汇水加五成</span>" : "";
+    const doneTag = o.status === "done" ? "<span class='order-tag done-tag'>已办妥</span>" : "";
+    const cls = "order-card" + (o.status === "done" ? " done" : (activeOrderId === o.id ? " active" : ""));
+    const result = o.status === "done"
+      ? "<p class='order-result'>" + o.note + (o.fee ? " · 收汇水 " + o.fee + " 两" : " · 兑银不收汇水") + " · 声望 +" + o.rep + "</p>"
+      : "";
+    html += "<div class='" + cls + "'>" +
+      "<div class='order-card-top'><span class='order-client'>" + o.client + "</span>" +
+      "<span class='order-tags'><span class='order-tag'>" + tag + "</span>" + urgentTag + doneTag + "</span></div>" +
+      "<p class='order-desc'>" + o.m + " 月 " + o.d + " 日 · 汇银 " + o.a + " 两" +
+      (o.type === "issue" ? " · 请开汇票" : " · 持票来兑") + "</p>" +
+      orderButtonsHtml(o) + result + "</div>";
+  }
+  $("orderList").innerHTML = html;
+  if (yearClosed && period >= 11) {
+    $("periodBar").innerHTML = "<div class='year-summary'>" +
+      "<b>腊月封账 · 本年总账</b><br>汇水 " + yearFee + " 两 · 月俸 " + yearWage + " 两 · 净余 " + (yearFee - yearWage) +
+      " 两 · 声望 " + reputation + " · " + starText(starLevel()) +
+      "<button type='button' class='primary' data-act='newyear'>新开一年 →</button></div>";
+  } else if (done === 3) {
+    $("periodBar").innerHTML = period >= 11
+      ? "<button type='button' class='primary' data-act='next'>掌柜确认 · 腊月封账结算本年 →</button>"
+      : "<button type='button' class='primary' data-act='next'>掌柜确认 · 结转下一账期 →</button>";
+  } else {
+    $("periodBar").innerHTML = "<span style='font-size:12px;color:var(--ink-soft)'>办妥本期三单，即可结转下一账期（声望 +20）</span>";
+  }
+  $("orderList").querySelectorAll("button[data-oid]").forEach(b => {
+    b.addEventListener("click", () => handleOrder(b.dataset.act, b.dataset.oid));
+  });
+  $("periodBar").querySelectorAll("button[data-act]").forEach(b => {
+    b.addEventListener("click", () => b.dataset.act === "newyear" ? startNewYear() : handleOrder("next", ""));
+  });
+  renderLedger();
+  renderStaff();
+  if (keepVal !== null) {
+    const inpAfter = $("orderCodeInput");
+    if (inpAfter) {
+      if (inpAfter.value !== keepVal) inpAfter.value = keepVal;
+      if (keepFocus) {
+        inpAfter.focus();
+        if (caret !== null) { try { inpAfter.setSelectionRange(caret, caret); } catch (e) {} }
+      }
+    }
+  }
+}
+function handleOrder(act, oid, fromAuto) {
+  ensureOrders();
+  if (act === "next") {
+    if (yearClosed) return;
+    const wage = staffWages();
+    if (wage > 0) {
+      if (silver >= wage) {
+        silver -= wage;
+        yearWage += wage;
+        autoLog = (period >= 11 ? "腊月封账 · " : "结转账期 · ") + "已发本期货银 " + wage + " 两";
+      } else {
+        const paid = silver;
+        silver = 0;
+        yearWage += paid;
+        autoOn = false;
+        pauseAuto();
+        autoLog = "结转账期 · 现银不足，仅发 " + paid + " 两（应付 " + wage + " 两），伙计暂歇，补足现银后可再开自动当值";
+      }
+      renderLedger();
+    }
+    gainRep(20);
+    if (period >= 11) {
+      yearClosed = true;
+      autoOn = false;
+      pauseAuto();
+      activeOrderId = null;
+      orderMsg = "";
+      autoBusyId = null;
+      autoLog = "腊月封账 · 本年已结账，自动当值暂停，可点「新开一年」再起账";
+      renderOrders();
+      saveState();
+      return;
+    }
+    period++;
+    orders = makeOrders(period);
+    activeOrderId = null;
+    orderMsg = "";
+    autoBusyId = null;
+    renderOrders();
+    if (autoOn) scheduleAuto(200); // 掌柜确认结转后，自动当值继续办新账期的单
+    saveState();
+    return;
+  }
+  const o = orders.find(x => x.id === oid);
+  if (!o || o.status === "done" || o.id === autoBusyId) return;
+  if (act === "cancel") { activeOrderId = null; orderMsg = ""; renderOrders(); return; }
+  if (act === "open") { activeOrderId = o.id; orderMsg = ""; renderOrders(); return; }
+  if (act === "issue") {
+    const input = $("orderCodeInput");
+    const val = (input && input.value ? input.value : "").replace(/\s+/g, "");
+    if (!val) { orderMsg = "请先按密押表写出密押。"; renderOrders(); return; }
+    if (val !== o.code) {
+      orderFail();
+      orderMsg = "密押不符，请对照右上角密押表逐字核准后重试。（信用值 -" + orderPenalty() + "，声望 -10）";
+      renderOrders();
+      return;
+    }
+    const note = "掌柜亲自开票：" + o.code;
+    completeOrder(o, note);
+    autoLog = note;
+    renderOrders();
+    return;
+  }
+  if (act === "pay" || act === "refuse") {
+    const correct = (act === (o.valid ? "pay" : "refuse"));
+    if (!correct) {
+      orderFail();
+      orderMsg = (o.valid ? "密押无误，本应兑银" : "密押有诈，本应拒付") + "。（信用值 -" + orderPenalty() + "，声望 -10）";
+      renderOrders();
+      return;
+    }
+    const note = "掌柜亲自" + (o.valid ? "兑银并于票面批「无用」" : "识破伪票，拒付并留作凭据");
+    completeOrder(o, note);
+    autoLog = note;
+    renderOrders();
+  }
+}
+function startNewYear() {
+  yearClosed = false;
+  yearFee = 0;
+  yearWage = 0;
+  period = 0;
+  orders = makeOrders(0);
+  activeOrderId = null;
+  orderMsg = "";
+  autoBusyId = null;
+  autoLog = "新开一年 · 正月起账，月俸从轻，自动当值可再开";
+  renderOrders();
+  saveState();
+}
+function refreshOrdersForDeck() {
+  if (!orders) return;
+  if (orders.every(o => o.status === "pending")) {
+    orders = makeOrders(period);
+    activeOrderId = null;
+    orderMsg = "";
+    autoBusyId = null;
+    saveState();
+  }
+}
+
+/* ===== 读取本地进度：已玩过则直接续上，首次仍强制看完开场视频 ===== */
+(function restoreProgress() {
+  const saved = loadState();
+  if (!saved) return;
+  stageIdx = Math.min(Math.max(0, Number(saved.stageIdx) || 0), TASKS.length);
+  records = saved.records && typeof saved.records === "object" ? saved.records : {};
+  const cd = saved.customDeck && typeof saved.customDeck === "object" ? saved.customDeck : {};
+  const validPart = (v, len) => typeof v === "string" && v.length === len ? v : null;
+  customDeck = {
+    months: validPart(cd.months, 12) || validPart(saved.customMonths, 12),
+    days: validPart(cd.days, 30),
+    digits: validPart(cd.digits, 10),
+    units: validPart(cd.units, 4)
+  };
+  freeBill = saved.freeBill || null;
+  if (typeof saved.huiShuiTotal === "number") {
+    huiShuiTotal = Math.max(0, saved.huiShuiTotal);
+  } else {
+    // 兼容旧存档：按已完成的开票关补算汇水
+    huiShuiTotal = 0;
+    for (let i = 0; i < TASKS.length; i++) {
+      if (TASKS[i].mode === "issue" && records[i] && records[i].a) {
+        huiShuiTotal += huiShuiOf(Number(records[i].a));
+      }
+    }
+    saveState();
+  }
+  luck = Math.min(100, Math.max(0, saved.luck === undefined ? 100 : Number(saved.luck)));
+  reputation = Math.max(0, Number(saved.reputation) || 0);
+  period = Math.max(0, Number(saved.period) || 0);
+  orders = Array.isArray(saved.orders) && saved.orders.length === 3 ? saved.orders : null;
+  orderStats = saved.orderStats && typeof saved.orderStats === "object"
+    ? { done: Math.max(0, Number(saved.orderStats.done) || 0), wrong: Math.max(0, Number(saved.orderStats.wrong) || 0) }
+    : { done: 0, wrong: 0 };
+  const noSilverField = saved.silver === undefined;
+  silver = noSilverField ? Math.max(0, huiShuiTotal) : Math.max(0, Number(saved.silver) || 0);
+  staff = Array.isArray(saved.staff) ? saved.staff.filter(id => STAFF.some(s => s.id === id)) : [];
+  autoOn = !!saved.autoOn && STAFF.some(s => s.auto && hasStaff(s.id));
+  yearClosed = !!saved.yearClosed && period >= 11;
+  if (yearClosed) autoOn = false;
+  yearFee = Math.max(0, Number(saved.yearFee) || 0);
+  yearWage = Math.max(0, Number(saved.yearWage) || 0);
+  if (noSilverField) saveState();
+  if (saved.bgmOn === false) {
+    bgmEnabled = false;
+    $("bgmToggle").textContent = "音乐：关";
+    $("bgmToggle").setAttribute("aria-pressed", "false");
+  }
+  gate.style.display = "none";
+  document.body.classList.remove("gate-on");
+  mainWrap.style.display = "block";
+  $("tools").style.display = "flex";
+  renderStage();
+  const armBgm = () => {
+    startBgm();
+    document.removeEventListener("pointerdown", armBgm);
+    document.removeEventListener("keydown", armBgm);
+  };
+  document.addEventListener("pointerdown", armBgm);
+  document.addEventListener("keydown", armBgm);
+})();
+renderLedger();
+renderDockViews();
+</script>
+</body>
+</html>
