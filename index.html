@@ -483,8 +483,11 @@ th{background:var(--paper-deep);font-weight:600}
   .modal-close{
     min-width:44px;font-size:28px;display:flex;align-items:center;justify-content:center;
   }
-  /* 密押表默认折叠成一行按钮，点击行为不变（仍弹出可拖动大表） */
-  .tools{max-width:calc(100vw - 148px)}
+  /* 工具条随页面排布，不再浮在标题与 AI 声明上方；密押表按钮仍固定右上 */
+  .tools{
+    position:static;max-width:calc(100vw - 164px);
+    padding:10px 0 0 12px;gap:8px;
+  }
   .dock{
     width:max-content;min-width:128px;padding:0 12px;
     display:flex;align-items:center;justify-content:center;white-space:nowrap;
@@ -496,7 +499,7 @@ th{background:var(--paper-deep);font-weight:600}
   .dock-title b,.dock-title span{white-space:nowrap}
   /* 字号大一档 */
   body{font-size:17px}
-  .wrap{padding:64px 12px 40px}
+  .wrap{padding:16px 12px 40px}
   .masthead .ai-notice,.gate .ai-notice{font-size:13px}
   .masthead h1{font-size:26px}
   .progress-line,.ledger,.ledger small{font-size:14px}
