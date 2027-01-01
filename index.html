@@ -170,10 +170,18 @@ body.gate-on{overflow:hidden}
   padding:14px 16px;pointer-events:auto;box-shadow:0 12px 36px rgba(43,36,28,.28);
 }
 .modal-float .modal-box h2{
+  display:flex;align-items:center;gap:8px;
   font-size:16px;margin:0 0 10px;padding:0 28px 6px 0;border-bottom:1px solid var(--line);
   cursor:move;user-select:none;touch-action:none;
 }
 .modal-float .drag-hint{font-size:11px;color:var(--ink-soft);font-weight:400;letter-spacing:0;margin-left:8px}
+.code-fold-btn{
+  margin-left:auto;background:var(--paper-deep);border:1px solid var(--line);
+  color:var(--seal);font-size:12px;padding:4px 8px;border-radius:3px;
+  cursor:pointer;white-space:nowrap;touch-action:auto;flex:none;
+}
+.code-fold-btn:hover{border-color:var(--seal)}
+#codeModalNotes.folded{display:none}
 .modal-float table{font-size:13px}
 .modal-float .note{font-size:12px}
 
@@ -507,23 +515,20 @@ th{background:var(--paper-deep);font-weight:600}
   .order-tag,.staff-role,.staff-card .hired-tag{font-size:12px}
   .modal-box h2{font-size:22px}
   .modal-float table,.modal-float .note,table{font-size:14px}
+  /* 密押表浮窗在手机上收紧留白，收起说明后空出大半屏幕 */
+  .modal-float .modal-box{width:min(480px,calc(100vw - 24px));max-height:76vh;padding:6px 8px}
+  .modal-float .modal-box h2{font-size:13px;margin-bottom:2px;padding:0 26px 2px 0;line-height:1.2;white-space:nowrap;overflow:hidden}
+  .modal-float .drag-hint{display:none}
+  .modal-float table{font-size:11px;line-height:1.25}
+  .modal-float th,.modal-float td{padding:2px 4px;vertical-align:middle}
+  .modal-float .note{font-size:11px;line-height:1.4}
+  .modal-float .code-fold-btn{min-height:26px;padding:0 6px;font-size:11px}
   /* 手机横屏高度有限，给开场标题与声明留足空间 */
   .gate-stage{max-height:70vh}
   .gate-kicker{margin-bottom:8px}
   .gate .ai-notice{margin:-4px 0 8px}
   .gate-play,.gate-end button{font-size:19px}
   .stage-sub span{font-size:clamp(15px,3.6vw,22px)}
-}
-/* 竖屏手机显示底部横屏提示细条，横屏自动消失，不拦截点击 */
-@media(max-width:720px) and (orientation:portrait){
-  body::after{
-    content:"建议横屏体验 · 密押表可拖动查看";
-    position:fixed;left:0;right:0;bottom:0;z-index:9500;
-    background:rgba(20,17,14,.86);color:#f3eadb;
-    font-size:13px;letter-spacing:1px;text-align:center;
-    padding:8px 10px;pointer-events:none;
-  }
-  .wrap{padding-bottom:60px}
 }
 </style>
 </head>
@@ -580,7 +585,7 @@ th{background:var(--paper-deep);font-weight:600}
 <div class="modal modal-float" id="codeModal">
   <div class="modal-box" id="codeModalBox">
     <button class="modal-close" data-close="codeModal" type="button">×</button>
-    <h2 id="codeModalHandle"><span id="codeModalTitle">日升昌密押表</span><span class="drag-hint">按住标题拖动</span></h2>
+    <h2 id="codeModalHandle"><span id="codeModalTitle">日升昌密押表</span><span class="drag-hint">按住标题拖动</span><button class="code-fold-btn" id="codeFoldBtn" type="button">收起说明 ▴</button></h2>
     <table>
       <thead><tr><th>用途</th><th>密押歌（当前生效）</th><th>对应关系</th></tr></thead>
       <tbody id="codeModalBody">
@@ -590,8 +595,10 @@ th{background:var(--paper-deep);font-weight:600}
         <tr><td>银两字数</td><td>国宝流通</td><td>依次对应 万、千、百、十，跟在数字字之后</td></tr>
       </tbody>
     </table>
-    <p class="note" id="codeModalOrig" style="display:none"></p>
-    <p class="note">完整暗号＝月份字 + 日期字 + 银两字。银两按万、千、百、十从高位到低位读取，每个非零位都由「数字字 + 位数」两个字组成，数值为 0 的位省略。例如 3 月 7 日 260 两：假（3 月）+ 道（7 日）+ 氏（数字 2）+ 流（百位）+ 由（数字 6）+ 通（十位）＝「假道氏流由通」；又如 2 月 3 日 10000 两：防（2 月）+ 世（3 日）+ 赵（数字 1）+ 国（万位）＝「防世赵国」。不同年代、不同票号的密押会变更，本作品选取可完整核验的一版。主线六关始终按日升昌原口诀核验；自编口诀生效于「自由掌柜」开票与「定期接单」，右上角小窗与本表会同步更新。</p>
+    <div id="codeModalNotes">
+      <p class="note" id="codeModalOrig" style="display:none"></p>
+      <p class="note">完整暗号＝月份字 + 日期字 + 银两字。银两按万、千、百、十从高位到低位读取，每个非零位都由「数字字 + 位数」两个字组成，数值为 0 的位省略。例如 3 月 7 日 260 两：假（3 月）+ 道（7 日）+ 氏（数字 2）+ 流（百位）+ 由（数字 6）+ 通（十位）＝「假道氏流由通」；又如 2 月 3 日 10000 两：防（2 月）+ 世（3 日）+ 赵（数字 1）+ 国（万位）＝「防世赵国」。不同年代、不同票号的密押会变更，本作品选取可完整核验的一版。主线六关始终按日升昌原口诀核验；自编口诀生效于「自由掌柜」开票与「定期接单」，右上角小窗与本表会同步更新。</p>
+    </div>
   </div>
 </div>
 
@@ -1082,7 +1089,29 @@ $("stageEnterBtn").addEventListener("click", () => { if (stageGateFinish) stageG
 
 /* ===== 密押表小窗与可拖动浮窗 ===== */
 const codeModal = $("codeModal"), codeBox = $("codeModalBox"), codeHandle = $("codeModalHandle");
-let codePos = null, codeDrag = null;
+const codeNotes = $("codeModalNotes"), codeFoldBtn = $("codeFoldBtn");
+const CODE_UI_KEY = "rishengchang_code_ui_v1";
+function loadCodeUi() {
+  try { return JSON.parse(localStorage.getItem(CODE_UI_KEY) || "{}") || {}; } catch (e) { return {}; }
+}
+const codeUi = loadCodeUi();
+let codePos = codeUi.pos || null, codeDrag = null, codeFolded = !!codeUi.folded;
+function saveCodeUi() {
+  try { localStorage.setItem(CODE_UI_KEY, JSON.stringify({ pos: codePos, folded: codeFolded })); } catch (e) {}
+}
+function applyCodeFold() {
+  codeNotes.classList.toggle("folded", codeFolded);
+  codeFoldBtn.textContent = codeFolded ? "展开说明 ▾" : "收起说明 ▴";
+}
+applyCodeFold();
+codeFoldBtn.addEventListener("pointerdown", e => { if (e.stopPropagation) e.stopPropagation(); });
+codeFoldBtn.addEventListener("click", e => {
+  if (e.stopPropagation) e.stopPropagation();
+  codeFolded = !codeFolded;
+  applyCodeFold();
+  saveCodeUi();
+  if (codeModal.classList.contains("show")) placeCodeModal();
+});
 function clampCodePos(x, y) {
   const w = codeBox.offsetWidth || 520, h = codeBox.offsetHeight || 420;
   const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
@@ -1110,18 +1139,21 @@ if (window.addEventListener) {
     codeBox.style.left = codePos.x + "px";
     codeBox.style.top = codePos.y + "px";
   });
-  window.addEventListener("pointerup", () => { codeDrag = null; });
-  window.addEventListener("pointercancel", () => { codeDrag = null; });
+  window.addEventListener("pointerup", () => { codeDrag = null; saveCodeUi(); });
+  window.addEventListener("pointercancel", () => { codeDrag = null; saveCodeUi(); });
   window.addEventListener("resize", () => { if (codeModal.classList.contains("show")) placeCodeModal(); });
 }
 $("dock").addEventListener("click", () => {
   $("dockTip").style.display = "none";
-  if (codeModal.classList.contains("show")) codeModal.classList.remove("show");
+  if (codeModal.classList.contains("show")) { codeModal.classList.remove("show"); saveCodeUi(); }
   else { codeModal.classList.add("show"); placeCodeModal(); }
 });
 $("dockTip").addEventListener("click", () => $("dock").click());
 $("sourceBtn").addEventListener("click", () => $("sourceModal").classList.add("show"));
-document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).classList.remove("show")));
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => {
+  $(b.dataset.close).classList.remove("show");
+  if (b.dataset.close === "codeModal") saveCodeUi();
+}));
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (m.id !== "codeModal" && e.target === m) m.classList.remove("show"); }));
 
 /* ===== 关卡状态与本地进度存档 ===== */
