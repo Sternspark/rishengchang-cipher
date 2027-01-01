@@ -462,6 +462,69 @@ th{background:var(--paper-deep);font-weight:600}
   .stage-sub{bottom:3%}
   .stage-sub span{font-size:clamp(13px,3.5vw,20px);padding:3px 12px;max-width:94%}
 }
+
+/* ===== 手机端最小适配：仅媒体查询，桌面端不受影响（900px 覆盖手机横屏） ===== */
+@media(max-width:900px){
+  /* 触控按钮不小于 44px */
+  button,.dock,.deck-tab{min-height:44px}
+  .tools button{font-size:13px;padding:0 10px}
+  .stage-nav button{font-size:13px;padding:0 12px}
+  .order-actions button,.period-bar button,.auto-toggle button,.staff-card button,
+  .scene-audio button,.deck-actions button{font-size:14px;padding:0 12px}
+  .forge button.q-btn,.gate-replay-close{font-size:15px;padding:0 14px}
+  .modal-close{
+    min-width:44px;font-size:28px;display:flex;align-items:center;justify-content:center;
+  }
+  /* 密押表默认折叠成一行按钮，点击行为不变（仍弹出可拖动大表） */
+  .tools{max-width:calc(100vw - 148px)}
+  .dock{
+    width:max-content;min-width:128px;padding:0 12px;
+    display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  }
+  .dock-lines,.dock-tip{display:none}
+  .dock-title{
+    border-bottom:none;padding:0;margin:0;font-size:14px;gap:8px;white-space:nowrap;
+  }
+  .dock-title b,.dock-title span{white-space:nowrap}
+  /* 字号大一档 */
+  body{font-size:17px}
+  .wrap{padding:64px 12px 40px}
+  .masthead .ai-notice,.gate .ai-notice{font-size:13px}
+  .masthead h1{font-size:26px}
+  .progress-line,.ledger,.ledger small{font-size:14px}
+  .scene-name{font-size:14px}
+  .bubble{font-size:18px;padding:14px 16px;min-height:72px}
+  .task-strip{font-size:15px}
+  .task-strip strong{font-size:17px}
+  .card h2,.order-head h2,.staff-head h2,.free-card h2{font-size:20px}
+  label,.modal-box h3,.modal-float .modal-box h2{font-size:17px}
+  input,select{font-size:17px}
+  .msg,.bill-empty,.order-desc,.staff-log,.note,.deck-hint{font-size:15px}
+  .order-sub,.order-form label,.order-result,.order-msg,.staff-can,.staff-cost,
+  .relic-list,.relic-note,.source-list,.year-summary,.deck-tab{font-size:14px}
+  .order-client{font-size:16px}
+  .order-ticket{font-size:20px}
+  .order-tag,.staff-role,.staff-card .hired-tag{font-size:12px}
+  .modal-box h2{font-size:22px}
+  .modal-float table,.modal-float .note,table{font-size:14px}
+  /* 手机横屏高度有限，给开场标题与声明留足空间 */
+  .gate-stage{max-height:70vh}
+  .gate-kicker{margin-bottom:8px}
+  .gate .ai-notice{margin:-4px 0 8px}
+  .gate-play,.gate-end button{font-size:19px}
+  .stage-sub span{font-size:clamp(15px,3.6vw,22px)}
+}
+/* 竖屏手机显示底部横屏提示细条，横屏自动消失，不拦截点击 */
+@media(max-width:720px) and (orientation:portrait){
+  body::after{
+    content:"建议横屏体验 · 密押表可拖动查看";
+    position:fixed;left:0;right:0;bottom:0;z-index:9500;
+    background:rgba(20,17,14,.86);color:#f3eadb;
+    font-size:13px;letter-spacing:1px;text-align:center;
+    padding:8px 10px;pointer-events:none;
+  }
+  .wrap{padding-bottom:60px}
+}
 </style>
 </head>
 <body class="gate-on">
