@@ -958,7 +958,17 @@ $("bgmToggle").addEventListener("click", () => {
 });
 
 /* ===== 视频兼容兜底：国产浏览器可能把 video 交给原生播放器接管，
-   ended 事件不回传或页面按钮被原生层盖住；用 timeupdate + 回到页面复查兜底 ===== */
+   ended/timeupdate 均不回传；因此再加一层「点击播放起算」的计时器兜底 ===== */
+const INTRO_FALLBACK_MS = 17800;                          // 开场视频 15.21 秒
+const STAGE_FALLBACK_MS = [9600, 8900, 10400, 11000, 7600, 10400]; // 各关视频 7.62/6.88/8.38/9.04/5.54/8.38 秒
+let introFallbackTimer = null;
+function clearIntroFallback() {
+  if (introFallbackTimer) { clearTimeout(introFallbackTimer); introFallbackTimer = null; }
+}
+function armVideoFallback(onFinish, ms) {
+  const start = Date.now();
+  return setTimeout(() => { if (Date.now() - start >= ms - 50) onFinish(); }, ms);
+}
 function watchVideoEnd(vid, onFinish) {
   const check = () => {
     if (vid.seeking) return;
@@ -983,6 +993,7 @@ document.body.classList.add("gate-on");
 function onIntroEnd() {
   if (introSettled) return;
   introSettled = true;
+  clearIntroFallback();
   if (replayMode) { closeReplay(); return; }
   gateEnd.classList.add("show");
 }
@@ -995,6 +1006,8 @@ $("gatePlay").addEventListener("click", () => {
   introSettled = false;
   gate.classList.remove("replay");
   introVideo.controls = false;
+  clearIntroFallback();
+  introFallbackTimer = armVideoFallback(onIntroEnd, INTRO_FALLBACK_MS);
   const p = introVideo.play();
   if (p && typeof p.catch === "function") p.catch(() => { introVideo.controls = true; });
 });
@@ -1050,11 +1063,12 @@ function playStageGate(idx, onDone) {
   const gateEl = $("stageGate"), vid = $("stageVideo"), endEl = $("stageGateEnd");
   const subEl = $("stageSub"), subText = $("stageSubText");
   const sub = STAGE_SUBS[idx] || "";
-  let videoSettled = false, gateClosed = false, unwatchEnd = () => {};
+  let videoSettled = false, gateClosed = false, unwatchEnd = () => {}, fallbackTimer = null;
   const cleanup = () => {
     vid.removeEventListener("ended", onEnded);
     vid.removeEventListener("error", onError);
     unwatchEnd();
+    clearTimeout(fallbackTimer);
     vid.pause();
   };
   const restore = () => {
@@ -1110,6 +1124,7 @@ function playStageGate(idx, onDone) {
   if (VIDEO_NEEDS_VOICE[idx]) playVoice(VIDEO_NEEDS_VOICE[idx]);
   const p = vid.play();
   if (p && typeof p.catch === "function") p.catch(onError);
+  fallbackTimer = armVideoFallback(onEnded, STAGE_FALLBACK_MS[idx] || 11000);
 }
 $("stageEnterBtn").addEventListener("click", () => { if (stageGateFinish) stageGateFinish(); });
 
