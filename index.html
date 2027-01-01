@@ -1706,10 +1706,15 @@ function openCheatPop() {
   closeBtn.textContent = "不保存";
   $("cheatPop").classList.add("show");
 }
-/* 主线六关首次办妥后弹出一张速记卡；关闭或保存后，卡片常驻自由掌柜页「结业收获」区 */
+/* 主线六关办妥后，玩家在自由掌柜自编口诀并据此开出汇票时，弹出一张速记卡；
+   关闭或保存后，卡片常驻自由掌柜页「结业收获」区 */
+function hasCustomDeck() {
+  return DECK_PARTS.some(p => !!customDeck[p.key]);
+}
 function maybeShowCheatPop() {
   if (cheatPopSeen()) return;
   if (!TASKS.every((_, i) => !!records[i])) return;
+  if (!hasCustomDeck() || !freeBill) return;
   try { localStorage.setItem(CHEAT_POP_KEY, "1"); } catch (e) {}
   openCheatPop();
 }
@@ -1983,7 +1988,6 @@ function renderStage() {
     }
     renderOrders();
     renderTakeaway();
-    maybeShowCheatPop();
     return;
   }
   $("takeawayArea").style.display = "none";
@@ -2273,6 +2277,7 @@ function renderFreeBill(withMsg) {
   $("doneBanner").classList.add("show");
   msg.className = withMsg ? "msg ok" : "msg";
   msg.textContent = withMsg ? "已用你的口诀开出汇票：" + code + "。" : "";
+  maybeShowCheatPop();
 }
 $("makeDeck").addEventListener("click", () => {
   const p = partInfo();
