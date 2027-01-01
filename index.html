@@ -391,7 +391,49 @@ input,select{
 .takeaway-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;align-items:start}
 .takeaway-card{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:14px}
 .takeaway-card h3{margin:0 0 8px;font-size:16px;color:var(--seal);letter-spacing:1px}
-.cheat-sheet{margin:0;font-family:inherit;font-size:13px;line-height:1.75;color:var(--ink);white-space:pre-wrap;word-break:break-all;background:#fbf8f1;border:1px solid var(--line);border-radius:3px;padding:9px 10px}
+/* 密押口诀速记卡卡片（通关弹窗与结业收获区共用同一张卡片） */
+.cheat-card{
+  position:relative;min-width:0;max-width:100%;background:linear-gradient(160deg,#fdf9f0 0%,#f7ecd7 100%);
+  border:1px solid #d3bc93;border-radius:6px;padding:22px 20px 16px;
+  box-shadow:0 1px 0 #fff inset,0 8px 22px rgba(90,66,38,.12);
+  overflow:hidden;
+}
+.cheat-card::before{content:"";position:absolute;inset:7px;border:1px solid rgba(154,123,79,.35);border-radius:3px;pointer-events:none}
+.cheat-card p{margin:0}
+.cheat-kicker{margin:0 0 4px;text-align:center;font-size:11px;letter-spacing:5px;color:var(--gold)}
+.cheat-title{margin:0 0 4px;text-align:center;font-size:25px;letter-spacing:5px;color:var(--seal);font-weight:700;line-height:1.35}
+.cheat-title::after{content:"";display:block;width:48px;height:1px;background:var(--gold);margin:9px auto 0;opacity:.75}
+.cheat-lines{display:flex;flex-direction:column;gap:8px;margin:13px 0 11px}
+.cheat-line{display:flex;align-items:flex-start;gap:10px}
+.cheat-tag{
+  flex:none;width:46px;padding:2px 0;font-size:12px;line-height:1.55;text-align:center;
+  color:var(--seal);border:1px solid rgba(159,43,32,.42);border-radius:2px;letter-spacing:1px;
+  background:rgba(159,43,32,.05);
+}
+.cheat-line p{flex:1;min-width:0;margin:0;font-size:14.5px;line-height:1.62;letter-spacing:1px;color:var(--ink);overflow-wrap:anywhere}
+.cheat-line small{display:block;font-size:11px;line-height:1.5;color:var(--ink-soft);letter-spacing:.5px;margin-top:1px}
+.cheat-rule,.cheat-demo{
+  margin:7px 0 0;font-size:12.5px;line-height:1.6;text-align:center;color:var(--ink-soft);
+  background:rgba(154,123,79,.09);border-radius:3px;padding:5px 9px;
+  overflow-wrap:anywhere;
+}
+.cheat-demo{margin-top:6px;color:var(--ink)}
+.cheat-demo b{color:var(--seal);letter-spacing:2px}
+.cheat-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.cheat-foot>span{font-size:11px;color:var(--gold);letter-spacing:1px}
+.cheat-seal{
+  flex:none;width:46px;padding:4px 0;border:2px solid var(--seal);border-radius:3px;
+  color:var(--seal);font-size:11px;line-height:1.3;letter-spacing:3px;font-weight:700;
+  text-align:center;transform:rotate(-4deg);opacity:.86;
+}
+.cheat-custom-note{display:none;margin:9px 0 0;font-size:12px;line-height:1.6;color:var(--ink-soft)}
+.cheat-custom-note b{color:var(--seal)}
+/* 通关弹出速记卡 */
+.cheat-pop{z-index:860}
+.cheat-pop-box{width:min(440px,100%);max-width:100%;min-width:0;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.cheat-pop-actions{display:flex;gap:10px}
+.cheat-pop-actions button{flex:1;min-height:44px;font-size:16px;padding:8px 12px}
+.cheat-pop .msg{margin:0;min-height:0;text-align:center;font-size:13px}
 .takeaway-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .takeaway-actions button{flex:1;min-width:120px;font-size:14px}
 .mistake-list{font-size:13px;line-height:1.65;color:var(--ink-soft)}
@@ -537,7 +579,15 @@ th{background:var(--paper-deep);font-weight:600}
   .card h2,.order-head h2,.staff-head h2,.free-card h2,.takeaway>h2{font-size:20px}
   .takeaway-grid{grid-template-columns:1fr}
   .takeaway-card h3{font-size:17px}
-  .cheat-sheet,.mistake-list,.mistake-item{font-size:15px}
+  .cheat-title{font-size:22px;letter-spacing:3px}
+  .cheat-card{padding:18px 14px 14px}
+  .cheat-card::before{inset:5px}
+  .cheat-kicker{letter-spacing:3px}
+  .cheat-line p{font-size:14px;letter-spacing:.5px}
+  .cheat-line{gap:8px}
+  .cheat-tag{width:42px}
+  .cheat-rule,.cheat-demo{font-size:12px;letter-spacing:.3px}
+  .mistake-list,.mistake-item{font-size:15px}
   label,.modal-box h3,.modal-float .modal-box h2{font-size:17px}
   input,select{font-size:17px}
   .msg,.bill-empty,.order-desc,.staff-log,.note,.deck-hint{font-size:15px}
@@ -670,6 +720,18 @@ th{background:var(--paper-deep);font-weight:600}
     </ol>
     <p class="note">本作汇水按金额分级简算：不满千两 4 两；千两至九千两每千两 3 两；万两以上每千两 2 两（不足千两按千两进），仅开票时收取，验票兑付不另收费。史实中汇水并无统一定价表，由主客按银色、路途、银根、数目与交情当面商定。</p>
     <p class="note">本作人物为 AI 生成的拟人化艺术演绎，非文物原貌；文物原型藏于山西博物院。角色造型取意于山西博物院馆藏文物，为原创演绎，非史实、非官方作品。</p>
+  </div>
+</div>
+
+<!-- 通关密押口诀速记卡弹窗 -->
+<div class="modal cheat-pop" id="cheatPop" role="dialog" aria-modal="true" aria-label="密押口诀速记卡">
+  <div class="cheat-pop-box">
+    <div id="cheatPopCard"></div>
+    <div class="cheat-pop-actions">
+      <button class="primary" id="cheatSaveBtn" type="button">保存速记卡</button>
+      <button class="ghost" id="cheatCloseBtn" type="button">不保存</button>
+    </div>
+    <div class="msg" id="cheatPopMsg"></div>
   </div>
 </div>
 
@@ -814,7 +876,8 @@ th{background:var(--paper-deep);font-weight:600}
       <div class="takeaway-grid">
         <div class="takeaway-card">
           <h3>密押口诀速记卡</h3>
-          <pre class="cheat-sheet" id="cheatSheetText"></pre>
+          <div id="cheatSheetBox"></div>
+          <p class="cheat-custom-note" id="cheatCustomNote"></p>
           <div class="takeaway-actions">
             <button class="ghost" id="copyCheatBtn" type="button">复制全文</button>
             <button class="primary" id="saveCheatBtn" type="button">保存速记卡（PNG）</button>
@@ -1559,37 +1622,66 @@ function recordMistake(entry) {
 function htmlEsc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 }
+const CHEAT_POP_KEY = "rishengchang_cheat_pop_v1";
+function cheatCardHTML() {
+  return '<div class="cheat-card">' +
+    '<p class="cheat-kicker">日升昌 · 票号密押</p>' +
+    '<div class="cheat-title">密押口诀速记卡</div>' +
+    '<div class="cheat-lines">' +
+      '<div class="cheat-line"><span class="cheat-tag">月字</span><p>' + MONTHS.join("") + '</p></div>' +
+      '<div class="cheat-line"><span class="cheat-tag">日字</span><p>' + DAYS.join("") + '</p></div>' +
+      '<div class="cheat-line"><span class="cheat-tag">数字</span><p>' + DIGITS.join("") +
+        '<small>' + DIGITS.map((c, i) => c + (i + 1)).join(" ") + '</small></p></div>' +
+      '<div class="cheat-line"><span class="cheat-tag">位数</span><p>' +
+        [4, 3, 2, 1].map(u => UNITS[u] + "＝" + UNIT_NAMES[u]).join("　") + '</p></div>' +
+    '</div>' +
+    '<p class="cheat-rule">月字＋日字＋银两；只写非零位，每位「数字字＋位数字」。</p>' +
+    '<p class="cheat-demo">3 月 7 日 260 两 → <b>假道氏流由通</b></p>' +
+    '<div class="cheat-foot"><span>主线六关按此口诀核验</span><b class="cheat-seal">日升昌记</b></div>' +
+  '</div>';
+}
 function cheatSheetText() {
   const lines = [
-    "日升昌密押口诀速记卡（本作可核验版本）",
+    "日升昌密押口诀速记卡",
     "",
-    "月字（12）：" + MONTHS.join(""),
-    "日字（30）：" + DAYS.join(""),
-    "数字字（10）：" + DIGITS.join(""),
-    "数字对应：" + DIGITS.map((c, i) => c + (i + 1)).join(" "),
-    "位数字（4）：" + [4, 3, 2, 1].map(u => UNITS[u] + "＝" + UNIT_NAMES[u]).join("  "),
+    "月字：" + MONTHS.join(""),
+    "日字：" + DAYS.join(""),
+    "数字字：" + DIGITS.join("") + "（" + DIGITS.map((c, i) => c + (i + 1)).join(" ") + "）",
+    "位数字：" + [4, 3, 2, 1].map(u => UNITS[u] + "＝" + UNIT_NAMES[u]).join("  "),
     "",
-    "编码规则：月字 + 日字 + 银两从万位到十位，仅写非零位，",
-    "每个非零位用「数字字 + 位数字」两字，数值为 0 的位省略。",
-    "例：3 月 7 日 260 两＝假（3月）道（7日）氏（2）流（百位）由（6）通（十位）→「假道氏流由通」",
-    "例：2 月 3 日 10000 两＝防（2月）世（3日）赵（1）国（万位）→「防世赵国」",
-    ""
+    "编码规则：月字＋日字＋银两自万位至十位，仅写非零位，每位「数字字＋位数字」。",
+    "例：3 月 7 日 260 两 → 假道氏流由通",
+    "",
+    "主线六关按此口诀核验；史实中密押会定期更换，不同年代、不同票号口诀不同。"
   ];
   const changed = DECK_PARTS.filter(p => customDeck[p.key]);
   if (changed.length) {
-    lines.push("本号自编口诀（仅用于自由掌柜开票与定期接单，属玩法演绎）：");
+    lines.push("", "本号自编口诀（仅用于自由掌柜开票与定期接单，属玩法演绎）：");
     changed.forEach(p => lines.push("  " + p.name + "：" + customDeck[p.key]));
-    lines.push("");
   }
-  lines.push("说明：主线六关按日升昌原口诀核验；史实中密押会定期更换，不同年代、不同票号口诀不同。");
   return lines.join("\n");
+}
+function renderCheatCustomNote() {
+  const el = $("cheatCustomNote");
+  const changed = DECK_PARTS.filter(p => customDeck[p.key]);
+  if (changed.length) {
+    el.style.display = "block";
+    el.innerHTML = "<b>本号自编口诀</b>（仅用于自由掌柜与定期接单，属玩法演绎）：" +
+      changed.map(p => p.name + "「" + htmlEsc(customDeck[p.key]) + "」").join("；");
+  } else {
+    el.style.display = "none";
+    el.innerHTML = "";
+  }
 }
 function renderTakeaway() {
   const box = $("takeawayArea"), list = $("mistakeList");
   const allMainDone = TASKS.every((_, i) => !!records[i]);
   if (!allMainDone) { box.style.display = "none"; return; }
   box.style.display = "block";
-  $("cheatSheetText").textContent = cheatSheetText();
+  const card = cheatCardHTML();
+  $("cheatSheetBox").innerHTML = card;
+  $("cheatPopCard").innerHTML = card;
+  renderCheatCustomNote();
   if (!mistakes.length) {
     list.innerHTML = "<div class='mistake-none'>六笔业务一次办妥，主线零失误，暂无错题。<br>可复制或保存上方速记卡，随时回顾四段口诀与编码规则。</div>";
     return;
@@ -1602,6 +1694,33 @@ function renderTakeaway() {
     "<div class='mistake-explain'>" + htmlEsc(x.explain) + "</div></div>"
   ).join("");
 }
+function cheatPopSeen() {
+  try { return localStorage.getItem(CHEAT_POP_KEY) === "1"; } catch (e) { return false; }
+}
+function openCheatPop() {
+  const msg = $("cheatPopMsg"), saveBtn = $("cheatSaveBtn"), closeBtn = $("cheatCloseBtn");
+  msg.className = "msg";
+  msg.textContent = "";
+  saveBtn.disabled = false;
+  saveBtn.textContent = "保存速记卡";
+  closeBtn.textContent = "不保存";
+  $("cheatPop").classList.add("show");
+}
+/* 主线六关首次办妥后弹出一张速记卡；关闭或保存后，卡片常驻自由掌柜页「结业收获」区 */
+function maybeShowCheatPop() {
+  if (cheatPopSeen()) return;
+  if (!TASKS.every((_, i) => !!records[i])) return;
+  try { localStorage.setItem(CHEAT_POP_KEY, "1"); } catch (e) {}
+  openCheatPop();
+}
+$("cheatCloseBtn").addEventListener("click", () => $("cheatPop").classList.remove("show"));
+$("cheatSaveBtn").addEventListener("click", () => {
+  downloadCheatPng($("cheatPopMsg"), () => {
+    $("cheatSaveBtn").textContent = "已保存";
+    $("cheatSaveBtn").disabled = true;
+    $("cheatCloseBtn").textContent = "关闭";
+  });
+});
 function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1617,49 +1736,173 @@ function downloadCheatTxt() {
     return true;
   } catch (e) { return false; }
 }
-function downloadCheatPng() {
-  const msg = $("takeawayMsg");
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function cheatWrap(ctx, text, maxW) {
+  const out = [];
+  let line = "";
+  for (const ch of text) {
+    if (line && ctx.measureText(line + ch).width > maxW) { out.push(line); line = ch; }
+    else line += ch;
+  }
+  if (line) out.push(line);
+  return out;
+}
+/* 与页面卡片同款的精美版速记卡画面：米色纸底、双线框、朱砂标题、四个标签、落款印章 */
+function drawCheatCard(canvas) {
+  const W = 720, PAD = 56;
+  const ctx = canvas.getContext("2d");
+  const SONG = "'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif";
+  const SANS = "'Microsoft YaHei','PingFang SC',sans-serif";
+  const rows = [
+    { tag: "月字", text: MONTHS.join(""), sub: "" },
+    { tag: "日字", text: DAYS.join(""), sub: "" },
+    { tag: "数字", text: DIGITS.join(""), sub: DIGITS.map((c, i) => c + (i + 1)).join(" ") },
+    { tag: "位数", text: [4, 3, 2, 1].map(u => UNITS[u] + "＝" + UNIT_NAMES[u]).join("　"), sub: "" }
+  ];
+  const LABEL_W = 52, GAP = 14, textX = PAD + LABEL_W + GAP, textW = W - PAD - textX;
+  const rowFont = "22px " + SONG, subFont = "15px " + SANS;
+  ctx.font = rowFont;
+  const rowLines = rows.map(r => cheatWrap(ctx, r.text, textW));
+  const rowLineH = 32, rowGap = 12, subH = 24;
+  let bodyH = 0;
+  rowLines.forEach((ls, i) => { bodyH += ls.length * rowLineH + (rows[i].sub ? subH : 0) + rowGap; });
+  ctx.font = "15.5px " + SANS;
+  const ruleLines = cheatWrap(ctx, "月字 ＋ 日字 ＋ 银两；只写非零位，每位「数字字＋位数字」。", W - PAD * 2 - 28);
+  const ruleH = ruleLines.length * 23 + 16;
+  const headH = 126, demoH = 34, footH = 60;
+  const H = Math.ceil(PAD + headH + bodyH + 8 + ruleH + demoH + 12 + footH + 24);
+  canvas.width = W;
+  canvas.height = H;
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#fdf9f0");
+  g.addColorStop(1, "#f6ead3");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#b08a55";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(20, 20, W - 40, H - 40);
+  ctx.strokeStyle = "rgba(154,123,79,.5)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(30, 30, W - 60, H - 60);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#9a7b4f";
+  ctx.font = "bold 15px " + SANS;
+  ctx.fillText("日　升　昌　·　票　号　密　押", W / 2, PAD + 4);
+  ctx.fillStyle = "#9f2b20";
+  ctx.font = "bold 42px " + SONG;
+  ctx.fillText("密押口诀速记卡", W / 2, PAD + 56);
+  ctx.strokeStyle = "rgba(154,123,79,.75)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - 30, PAD + 74);
+  ctx.lineTo(W / 2 + 30, PAD + 74);
+  ctx.stroke();
+  let y = PAD + headH;
+  rowLines.forEach((ls, i) => {
+    const rowTop = y;
+    ctx.strokeStyle = "rgba(159,43,32,.45)";
+    ctx.lineWidth = 1;
+    ctx.fillStyle = "rgba(159,43,32,.06)";
+    roundRect(ctx, PAD, rowTop + 2, LABEL_W, 26, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#9f2b20";
+    ctx.font = "bold 17px " + SONG;
+    ctx.textAlign = "center";
+    ctx.fillText(rows[i].tag, PAD + LABEL_W / 2, rowTop + 21);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#2b241d";
+    ctx.font = rowFont;
+    ls.forEach((ln, k) => ctx.fillText(ln, textX, rowTop + 23 + k * rowLineH));
+    if (rows[i].sub) {
+      ctx.fillStyle = "#7a6d5c";
+      ctx.font = subFont;
+      ctx.fillText(rows[i].sub, textX, rowTop + 23 + ls.length * rowLineH + 4);
+    }
+    y += ls.length * rowLineH + (rows[i].sub ? subH : 0) + rowGap;
+  });
+  y += 8;
+  ctx.fillStyle = "rgba(154,123,79,.1)";
+  roundRect(ctx, PAD - 4, y - 2, W - PAD * 2 + 8, ruleH, 4);
+  ctx.fill();
+  ctx.fillStyle = "#5f5343";
+  ctx.font = "15.5px " + SANS;
+  ctx.textAlign = "center";
+  ruleLines.forEach((ln, i) => ctx.fillText(ln, W / 2, y + 23 + i * 23));
+  y += ruleH + 4;
+  const demoA = "3 月 7 日 260 两  →  ", demoB = "假道氏流由通";
+  ctx.font = "18px " + SONG;
+  const wA = ctx.measureText(demoA).width;
+  ctx.font = "bold 20px " + SONG;
+  const wB = ctx.measureText(demoB).width;
+  const demoX = (W - (wA + wB)) / 2;
+  ctx.textAlign = "left";
+  ctx.font = "18px " + SONG;
+  ctx.fillStyle = "#4a3f33";
+  ctx.fillText(demoA, demoX, y + 24);
+  ctx.font = "bold 20px " + SONG;
+  ctx.fillStyle = "#9f2b20";
+  ctx.fillText(demoB, demoX + wA, y + 24);
+  y += demoH;
+  const footY = Math.max(y + 12, H - PAD - 44);
+  ctx.strokeStyle = "rgba(154,123,79,.45)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(PAD, footY - 10);
+  ctx.lineTo(W - PAD, footY - 10);
+  ctx.stroke();
+  ctx.fillStyle = "#9a7b4f";
+  ctx.font = "13px " + SANS;
+  ctx.textAlign = "left";
+  ctx.fillText("主线六关按此口诀核验", PAD, footY + 18);
+  ctx.save();
+  ctx.translate(W - PAD - 31, footY + 20);
+  ctx.rotate(-4 * Math.PI / 180);
+  ctx.strokeStyle = "rgba(159,43,32,.86)";
+  ctx.lineWidth = 2.5;
+  roundRect(ctx, -31, -31, 62, 62, 5);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(159,43,32,.88)";
+  ctx.font = "bold 21px " + SONG;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("日升", 0, -12);
+  ctx.fillText("昌记", 0, 14);
+  ctx.restore();
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+}
+function downloadCheatPng(msgEl, onSaved) {
+  const msg = msgEl || $("takeawayMsg");
+  const done = (ok, text) => {
+    msg.className = "msg " + (ok ? "ok" : "err");
+    msg.textContent = text;
+    if (ok && typeof onSaved === "function") onSaved();
+  };
   const fallback = () => {
     const ok = downloadCheatTxt();
-    msg.className = "msg " + (ok ? "ok" : "err");
-    msg.textContent = ok ? "图片保存不可用，已改为下载 TXT 文本速记卡。" : "浏览器不支持下载，请使用「复制全文」。";
+    done(ok, ok ? "图片保存不可用，已改为下载 TXT 文本速记卡。" : "保存未成功，请使用「复制全文」。");
   };
   try {
     const canvas = document.createElement("canvas");
     if (!canvas || typeof canvas.getContext !== "function") throw new Error("no canvas");
     const ctx = canvas.getContext("2d");
     if (!ctx || typeof ctx.measureText !== "function") throw new Error("no 2d");
-    const W = 760, PAD = 42, LH = 30;
-    ctx.font = "18px 'Microsoft YaHei','PingFang SC',sans-serif";
-    const lines = [];
-    cheatSheetText().split("\n").forEach(raw => {
-      let line = "";
-      for (const ch of raw) {
-        if (ctx.measureText(line + ch).width > W - PAD * 2 && line) { lines.push(line); line = ch; }
-        else line += ch;
-      }
-      lines.push(line);
-    });
-    canvas.width = W;
-    canvas.height = Math.max(420, PAD * 2 + 62 + lines.length * LH + 24);
-    ctx.fillStyle = "#fbf6ec";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#d8c8a8";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
-    ctx.fillStyle = "#9c2b20";
-    ctx.font = "bold 26px 'Microsoft YaHei','PingFang SC',sans-serif";
-    ctx.fillText("日升昌密押口诀速记卡", PAD, PAD + 22);
-    ctx.fillStyle = "#2d2620";
-    ctx.font = "18px 'Microsoft YaHei','PingFang SC',sans-serif";
-    let y = PAD + 62;
-    lines.forEach(line => { ctx.fillText(line, PAD, y); y += LH; });
+    drawCheatCard(canvas);
     if (typeof canvas.toBlob !== "function") throw new Error("no toBlob");
     canvas.toBlob(blob => {
       if (blob && typeof URL !== "undefined" && URL.createObjectURL) {
         downloadBlob(blob, "日升昌密押口诀速记卡.png");
-        msg.className = "msg ok";
-        msg.textContent = "速记卡已保存为 PNG 图片。";
+        done(true, "速记卡已保存为 PNG 图片。");
       } else fallback();
     }, "image/png");
   } catch (e) { fallback(); }
@@ -1686,7 +1929,7 @@ $("copyCheatBtn").addEventListener("click", async () => {
   msg.className = "msg " + (ok ? "ok" : "err");
   msg.textContent = ok ? "四段口诀与编码规则已复制到剪贴板。" : "复制未成功，请手动选中速记卡文字复制，或点「保存速记卡」。";
 });
-$("saveCheatBtn").addEventListener("click", downloadCheatPng);
+$("saveCheatBtn").addEventListener("click", () => downloadCheatPng($("takeawayMsg")));
 function setFormLocked(locked) {
   monthSel.disabled = locked; daySel.disabled = locked; $("amount").disabled = locked;
   $("genBtn").disabled = locked; $("payBtn").disabled = locked; $("refuseBtn").disabled = locked;
@@ -1740,6 +1983,7 @@ function renderStage() {
     }
     renderOrders();
     renderTakeaway();
+    maybeShowCheatPop();
     return;
   }
   $("takeawayArea").style.display = "none";
@@ -1912,7 +2156,7 @@ $("nextBtn").addEventListener("click", () => {
 });
 $("resetBtn").addEventListener("click", () => {
   if (!window.confirm("清空游戏进度、从头开始？已过关的记录会全部清除。")) return;
-  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(MISTAKE_KEY); } catch (e) {}
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(MISTAKE_KEY); localStorage.removeItem(CHEAT_POP_KEY); } catch (e) {}
   window.location.reload();
 });
 
