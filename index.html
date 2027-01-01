@@ -365,6 +365,12 @@ input,select{
 .deck-tab.on{border-color:var(--seal);color:var(--seal);background:#fbf3ef;font-weight:600}
 .deck-tab .deck-tag{display:block;font-size:10px;margin-top:2px;color:var(--gold)}
 .deck-hint{font-size:12px;color:var(--ink-soft);margin-top:5px;line-height:1.5}
+.deck-count{font-size:12px;margin-top:4px;color:var(--ink-soft);line-height:1.4}
+.deck-count.bad{color:var(--seal)}
+.code-formula{font-size:12px;color:var(--ink);background:#fbf3ef;border-left:3px solid var(--seal);padding:5px 9px;margin:0 0 8px;line-height:1.5}
+.verify-compare{font-size:12px;line-height:1.65;color:var(--ink-soft);margin-top:6px;padding:7px 9px;background:#fbf8f1;border:1px solid var(--line);border-radius:3px;white-space:pre-line}
+.verify-compare b{color:var(--seal)}
+.free-done-note{font-size:13px;color:var(--ink-soft);background:#fbf3ef;border-left:3px solid var(--gold);padding:6px 10px;margin:0 0 12px;line-height:1.6}
 .deck-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .deck-actions button{flex:1;min-width:110px}
 .deck-changed{font-size:11px;color:var(--seal);font-weight:700;white-space:nowrap}
@@ -519,12 +525,13 @@ th{background:var(--paper-deep);font-weight:600}
   .modal-box h2{font-size:22px}
   .modal-float table,.modal-float .note,table{font-size:14px}
   /* 密押表浮窗在手机上收紧留白，收起说明后空出大半屏幕 */
-  .modal-float .modal-box{width:min(480px,calc(100vw - 24px));max-height:76vh;padding:6px 8px}
-  .modal-float .modal-box h2{font-size:13px;margin-bottom:2px;padding:0 26px 2px 0;line-height:1.2;white-space:nowrap;overflow:hidden}
+  .modal-float .modal-box{width:min(480px,calc(100vw - 24px));max-height:76vh;padding:4px 8px}
+  .modal-float .modal-box h2{font-size:13px;margin-bottom:0;padding:0 26px 2px 0;line-height:1.2;white-space:nowrap;overflow:hidden}
   .modal-float .drag-hint{display:none}
-  .modal-float table{font-size:11px;line-height:1.25}
-  .modal-float th,.modal-float td{padding:2px 4px;vertical-align:middle}
+  .modal-float table{font-size:11px;line-height:1.22}
+  .modal-float th,.modal-float td{padding:1px 4px;vertical-align:middle}
   .modal-float .note{font-size:11px;line-height:1.4}
+  .modal-float .code-formula{font-size:10px;line-height:1.25;padding:2px 6px;margin:0 0 2px;white-space:nowrap;overflow:hidden}
   .modal-float .code-fold-btn{min-height:26px;padding:0 6px;font-size:11px}
   /* 手机横屏高度有限，给开场标题与声明留足空间 */
   .gate-stage{max-height:70vh}
@@ -589,6 +596,7 @@ th{background:var(--paper-deep);font-weight:600}
   <div class="modal-box" id="codeModalBox">
     <button class="modal-close" data-close="codeModal" type="button">×</button>
     <h2 id="codeModalHandle"><span id="codeModalTitle">日升昌密押表</span><span class="drag-hint">按住标题拖动</span><button class="code-fold-btn" id="codeFoldBtn" type="button">收起说明 ▴</button></h2>
+    <p class="code-formula" id="codeFormula">密押＝月份字(12)＋日期字(30)＋数字字＋位数(万千百十，0 省略)</p>
     <table>
       <thead><tr><th>用途</th><th>密押歌（当前生效）</th><th>对应关系</th></tr></thead>
       <tbody id="codeModalBody">
@@ -626,7 +634,7 @@ th{background:var(--paper-deep);font-weight:600}
     </ul>
     <p class="relic-note"><strong>造型上的特别处理 · 侯马盟书：</strong>其余角色（含开场的晋侯鸟尊）大多直接沿用原器轮廓，保留青铜绿锈、红褐斑等材质特征；账房先生则是七位中唯一由多片拼合而成的形象。原因是侯马盟书本不是一件完整器物：1965—1966 年出土于侯马晋国遗址 40 余个祭祀坑的 5000 余片玉、石片，绝大多数为尖顶圭形，盟辞多以朱笔书写，可辨识者 656 件，是春秋晚期至战国早期以赵氏为首的卿大夫盟誓约信文书，具政治档案性质，曾入选《国家宝藏》第二季。因此设计上以多片尖顶圭形玉片拼出人形——头部取一片大圭形为面，背后与肩侧再叠数片圭形构成轮廓，衣身亦由玉片拼合，通体保留玉白泛青的石质肌理、细裂纹与极细勾边的朱红线条（对应原件上的朱书盟辞），手持毛笔与素纸，案头置砚台、朱砂盒。以「多片拼合」还原盟书散片的本来面貌，也以「朱笔立信」呼应票号的「密押之信」，寓意从春秋盟誓之信过渡到清代汇兑之信。</p>
     <h3>玩法说明：掌柜声望星级、定期接单与票号雇工</h3>
-    <p>主线六关与「自编密押」之外，另设「定期接单」、掌柜声望星级与票号雇工，这是为增强可玩性而设计的玩法机制，并非日升昌原有制度：你从开场接过掌柜印起便是掌柜，星级不代表职位升迁，而是执掌票号后凭办票与验票累积的声望和字号口碑，由「一星新任掌柜」依次升至「二星稳健掌柜」「三星精明掌柜」「四星名震晋中」「五星汇通天下」，星级会带来加急票汇水加成、额外声望、办错减罚与自动当值提速等权益；每个账期派三张单据，既有按自己的密押卡开票的，也有持票来兑须辨真伪的，兑付成功后同样在票面批「无用」，验出伪票则拒付留凭。经营所得汇水另计入「本号现银」，可用来聘请账房、跑街、验押三位伙计并按账期发月俸：账房代填密押，跑街与验押可开启自动当值，二星及以下每四秒办一单，三星起快速结清；主线六关始终须由掌柜亲自办理；自动当值与掌柜亲自办单并行不悖，同一张单据不会被双方同时接手，伙计只办理你当前未展开的余下单据；每账期三单办妥后伙计暂停当值，须掌柜亲自确认「结转下一账期」才进入下一期。定期接单以一年十二账期为限，每期固定两张开票单与一张验票单；月俸每账期递增 4 两，但实发不超过本期汇水七成，故每账期皆有正结余。腊月结账时汇总本年汇水、月俸与净余并暂停自动当值，可点「新开一年」重新起账。史实中票号密押会定期更换，分号内部有账房、信房、跑街等分工，伙计亦有考绩与顶身股升降，本玩法即由此化出。</p>
+    <p>主线六关与「自编密押」之外，另设「定期接单」、掌柜声望星级与票号雇工，这是为增强可玩性而设计的玩法机制，并非日升昌原有制度：你从开场接过掌柜印起便是掌柜，星级不代表职位升迁，而是执掌票号后凭办票与验票累积的声望和字号口碑，由「一星新任掌柜」依次升至「二星稳健掌柜」「三星精明掌柜」「四星名震晋中」「五星汇通天下」，星级会带来加急票汇水加成、额外声望、办错减罚与自动当值提速等权益；每个账期派三张单据，既有按自己的密押卡开票的，也有持票来兑须辨真伪的，兑付成功后同样在票面批「无用」，验出伪票则拒付留凭。经营所得汇水另计入「本号现银」，可用来聘请账房、跑街、验押三位伙计并按账期发月俸：账房代填密押，跑街与验押可开启自动当值，二星及以下每四秒办一单，三星起快速结清；主线六关始终须由掌柜亲自办理；自动当值与掌柜亲自办单并行不悖，同一张单据不会被双方同时接手，伙计只办理你当前未展开的余下单据；每账期三单办妥后伙计暂停当值，须掌柜亲自确认「结转下一账期」才进入下一期。定期接单以一年十二账期为限，每期固定两张开票单与一张验票单；月俸每账期递增 4 两，但实发不超过本期汇水七成，故每账期皆有正结余。腊月结账时汇总本年汇水、月俸与净余并暂停自动当值，可点「新开一年」重新起账。史实中票号密押会定期更换，分号内部有账房、信房、跑街等分工，伙计亦有考绩与顶身股升降，本玩法即由此化出。另有「信用值」一项：初始 100，仅在办票或验票失误时扣减（每次 -20），用于记录错办次数，不影响主线通关与自由掌柜解锁。</p>
     <h3>资料来源</h3>
     <ol class="source-list">
       <li>国家保密局《晋商票号：防伪保密制度的创制者》：<a href="https://www.gjbmj.gov.cn/n1/2020/0911/c413725-31858628.html" target="_blank" rel="noopener">gjbmj.gov.cn/n1/2020/0911/c413725-31858628.html</a></li>
@@ -677,6 +685,7 @@ th{background:var(--paper-deep);font-weight:600}
     <div class="card">
       <div id="issuePanel">
         <h2>开一张汇票</h2>
+        <p style="margin:0 0 12px;font-size:12px;line-height:1.6;color:var(--ink-soft)">密押四段＝月份字＋日期字＋银两数字字＋位数（万、千、百、十，0 位省略），照右上角密押表逐字查取。</p>
         <div class="field">
           <label for="month">签发月份</label>
           <select id="month"></select>
@@ -695,13 +704,14 @@ th{background:var(--paper-deep);font-weight:600}
 
       <div class="forge" id="verifyPanel">
         <h2 style="margin:0 0 8px">验一验这张票</h2>
-        <p style="margin:0;font-size:14px;line-height:1.7;color:var(--ink-soft)">对照右上角密押表，核对票面日期、银两与密押是否相符，再决定给他兑银还是拒付。</p>
+        <p style="margin:0;font-size:14px;line-height:1.7;color:var(--ink-soft)">密押四段＝月份字＋日期字＋银两数字字＋位数（万、千、百、十，0 位省略）。对照右上角密押表逐字核对，再决定兑银还是拒付。</p>
         <div class="forge-ticket" id="verifyTicket"></div>
         <div class="forge-choices">
           <button class="q-btn" id="payBtn" type="button">密押相符，兑银</button>
           <button class="q-btn" id="refuseBtn" type="button">密押有诈，拒付</button>
         </div>
         <div class="msg" id="verifyMsg"></div>
+        <div class="verify-compare" id="verifyCompare" style="display:none"></div>
       </div>
 
       <div class="next-bar" id="nextBar"><button class="primary" id="nextBtn" type="button">下一笔业务 →</button></div>
@@ -716,6 +726,7 @@ th{background:var(--paper-deep);font-weight:600}
   <!-- 自由掌柜阶段 -->
   <div class="free-card" id="freeArea" style="display:none">
     <h2>自编一套密押</h2>
+    <p class="free-done-note" id="freeDoneNote">主线六关已全部办妥，你已正式执掌日升昌。往下可自编密押、接定期单经营票号，票号可一直经营，没有强制结束；想回顾六关，点上方关卡导航即可。</p>
     <p style="margin:0 0 14px;color:var(--ink-soft);font-size:14px">日升昌的密押会定期更换。如今你已是掌柜，可任选月份、日期、银两数字、银两位数中的一部分或几部分另立口诀，未改的部分沿用本号旧制，再用它开出专属汇票。</p>
     <div class="free-grid">
       <div>
@@ -724,6 +735,7 @@ th{background:var(--paper-deep);font-weight:600}
           <label for="customMonths" id="deckLabel"></label>
           <input id="customMonths" type="text" autocomplete="off">
           <div class="deck-hint" id="deckHint"></div>
+          <div class="deck-count" id="deckCount"></div>
         </div>
         <div class="deck-actions">
           <button class="primary" id="makeDeck" type="button">立下这一部分口诀</button>
@@ -1377,6 +1389,41 @@ function verifyExplain(t) {
     ? " 依票号规矩，已在此票上批「无用」二字、以墨笔勾销所汇金额，当晚核对后统一焚毁，一票只兑一次。"
     : "");
 }
+/* 验票失误时的逐字对照：把月、日、银两数字与位数拆开写清，便于对照密押表 */
+function explainCipherChar(ch) {
+  const di = DAYS.indexOf(ch), gi = DIGITS.indexOf(ch);
+  const unitNames = {1:"十", 2:"百", 3:"千", 4:"万"};
+  const ui = [4, 3, 2, 1].find(p => UNITS[p] === ch);
+  if (di >= 0 && di < 30) return "「" + ch + "」＝" + (di + 1) + " 日";
+  if (gi >= 0) return "「" + ch + "」＝数字 " + (gi + 1);
+  if (ui) return "「" + ch + "」＝" + unitNames[ui] + "位";
+  return "「" + ch + "」不在本号口诀中";
+}
+function verifyBreakdown(t) {
+  const expected = encode(t.m, t.d, t.a);
+  const parts = [];
+  let n = t.a, pow = 10000;
+  const unitKey = {10000:4, 1000:3, 100:2, 10:1};
+  while (pow >= 10) {
+    const v = Math.floor(n / pow) % 10;
+    if (v > 0) parts.push(DIGITS[v - 1] + "（数字 " + v + "）" + UNITS[unitKey[pow]] + "（" + ["","十","百","千","万"][unitKey[pow]] + "位）");
+    pow /= 10;
+  }
+  const diffs = [];
+  for (let i = 0; i < Math.max(expected.length, t.ticketCode.length); i++) {
+    if (expected[i] !== t.ticketCode[i]) {
+      diffs.push("第 " + (i + 1) + " 字：" + explainCipherChar(expected[i]) + "，来票写成 " + explainCipherChar(t.ticketCode[i] || "（缺字）"));
+    }
+  }
+  return "逐字对照　月：" + t.m + " 月＝「" + MONTHS[t.m - 1] + "」｜日：" + t.d + " 日＝「" + DAYS[t.d - 1] + "」\n" +
+    "银两：" + parts.join("，") + "\n" +
+    "正解「" + expected + "」｜来票「" + t.ticketCode + "」" + (diffs.length ? "\n" + diffs.join("；") : "");
+}
+function showVerifyCompare(t, show) {
+  const box = $("verifyCompare");
+  box.style.display = show ? "block" : "none";
+  box.textContent = show ? verifyBreakdown(t) : "";
+}
 function setFormLocked(locked) {
   monthSel.disabled = locked; daySel.disabled = locked; $("amount").disabled = locked;
   $("genBtn").disabled = locked; $("payBtn").disabled = locked; $("refuseBtn").disabled = locked;
@@ -1394,6 +1441,7 @@ function renderStage() {
   $("verifyPanel").classList.remove("show");
   $("verifyMsg").textContent = "";
   $("verifyMsg").className = "msg";
+  showVerifyCompare(null, false);
   $("nextBar").classList.remove("show");
   $("msg").textContent = "";
   $("msg").className = "msg";
@@ -1464,6 +1512,7 @@ function renderStage() {
       passed = correct;
       $("verifyMsg").className = correct ? "msg ok" : "msg err";
       $("verifyMsg").textContent = correct ? verifyExplain(t) : (t.wrongExplain + "（信用值 -20）");
+      showVerifyCompare(t, !correct);
       if (correct) $("nextBar").classList.add("show");
     } else {
       autoVoice(350);
@@ -1544,6 +1593,7 @@ function handleVerdict(verdict) {
   const vm = $("verifyMsg");
   vm.className = "msg " + (correct ? "ok" : "err");
   vm.textContent = correct ? verifyExplain(t) : t.wrongExplain;
+  showVerifyCompare(t, !correct);
   draft = { stageIdx, mode: "verify", verdict };
   if (!correct) {
     loseLuck();
@@ -1611,7 +1661,28 @@ function loadDeckPartToInput() {
   $("customMonths").placeholder = p.placeholder;
   $("deckHint").textContent = "当前" + p.name + (customDeck[p.key] ? "：已另立口诀" : "：沿用日升昌原口诀") +
     "，共 " + p.len + " 字，纯汉字且不重复；改好后点「立下这一部分口诀」。";
+  updateDeckCount();
 }
+function updateDeckCount() {
+  const p = partInfo();
+  const raw = $("customMonths").value.replace(/\s+/g, "");
+  const el = $("deckCount");
+  const pure = /^[\u4e00-\u9fa5]+$/.test(raw);
+  const unique = new Set(raw.split("")).size === raw.length;
+  const bad = raw.length !== p.len || !pure || !unique;
+  let txt = "已输入 " + raw.length + " / " + p.len + " 字";
+  if (raw.length < p.len) txt += "，还差 " + (p.len - raw.length) + " 字";
+  else if (raw.length > p.len) txt += "，多出 " + (raw.length - p.len) + " 字";
+  if (raw.length > 0 && (!pure || !unique)) {
+    const why = [];
+    if (!pure) why.push("只收纯汉字，勿含空格或标点");
+    if (!unique) why.push("不能有重复字");
+    txt += " · " + why.join("；");
+  } else if (!bad) txt += " · 可用，点「立下这一部分口诀」";
+  el.textContent = txt;
+  el.className = "deck-count" + (bad ? " bad" : "");
+}
+$("customMonths").addEventListener("input", updateDeckCount);
 function renderDeckPreview() { renderDockViews(); }
 /* 右上角密押表小窗与完整密押表弹窗：随自编口诀实时同步 */
 const DECK_TABLE_ROWS = [
