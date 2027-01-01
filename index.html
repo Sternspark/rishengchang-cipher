@@ -539,7 +539,7 @@ th{background:var(--paper-deep);font-weight:600}
   <p class="gate-kicker">山西</p>
   <p class="ai-notice">本作人物为 AI 生成的拟人化艺术演绎，非文物原貌；文物原型藏于山西博物院。</p>
   <div class="gate-stage">
-    <video id="introVideo" playsinline preload="metadata" poster="video-cover.jpg" src="video.mp4"></video>
+    <video id="introVideo" playsinline webkit-playsinline="true" x5-video-player-type="h5-page" x5-video-player-fullscreen="false" preload="metadata" poster="video-cover.jpg" src="video.mp4"></video>
     <button class="gate-replay-close" id="gateReplayClose" type="button">关闭</button>
     <div class="gate-cover" id="gateCover">
       <button class="gate-play" id="gatePlay" type="button">点击开始</button>
@@ -553,7 +553,7 @@ th{background:var(--paper-deep);font-weight:600}
 <!-- 每关前置视频闸门 -->
 <div class="gate stage-gate" id="stageGate" style="display:none">
   <div class="gate-stage">
-    <video id="stageVideo" playsinline preload="metadata"></video>
+    <video id="stageVideo" playsinline webkit-playsinline="true" x5-video-player-type="h5-page" x5-video-player-fullscreen="false" preload="metadata"></video>
     <div class="stage-sub" id="stageSub"><span id="stageSubText"></span></div>
     <div class="gate-end" id="stageGateEnd">
       <button id="stageEnterBtn" type="button">开始办理</button>
@@ -957,25 +957,48 @@ $("bgmToggle").addEventListener("click", () => {
   if (bgmEnabled) startBgm(); else stopBgm();
 });
 
+/* ===== 视频兼容兜底：国产浏览器可能把 video 交给原生播放器接管，
+   ended 事件不回传或页面按钮被原生层盖住；用 timeupdate + 回到页面复查兜底 ===== */
+function watchVideoEnd(vid, onFinish) {
+  const check = () => {
+    if (vid.seeking) return;
+    const d = vid.duration;
+    if (Number.isFinite(d) && d > 0 && (vid.ended || vid.currentTime >= d - 0.5)) onFinish();
+  };
+  const onVisible = () => { if (!document.hidden) check(); };
+  vid.addEventListener("timeupdate", check);
+  document.addEventListener("visibilitychange", onVisible);
+  return () => {
+    vid.removeEventListener("timeupdate", check);
+    document.removeEventListener("visibilitychange", onVisible);
+  };
+}
+
 /* ===== 开场闸门 ===== */
 const gate = $("gate"), gateCover = $("gateCover"), gateEnd = $("gateEnd");
 const introVideo = $("introVideo"), mainWrap = $("mainWrap");
-let replayMode = false;
+let replayMode = false, introSettled = false;
 document.body.classList.add("gate-on");
+
+function onIntroEnd() {
+  if (introSettled) return;
+  introSettled = true;
+  if (replayMode) { closeReplay(); return; }
+  gateEnd.classList.add("show");
+}
+watchVideoEnd(introVideo, onIntroEnd);
+introVideo.addEventListener("ended", onIntroEnd);
 
 $("gatePlay").addEventListener("click", () => {
   gateCover.style.display = "none";
   replayMode = false;
+  introSettled = false;
   gate.classList.remove("replay");
   introVideo.controls = false;
   const p = introVideo.play();
-  if (p && typeof p.catch === "function") p.catch(() => {});
+  if (p && typeof p.catch === "function") p.catch(() => { introVideo.controls = true; });
 });
 introVideo.addEventListener("play", () => { if (!bgm.paused) stopBgm(); });
-introVideo.addEventListener("ended", () => {
-  if (replayMode) { closeReplay(); return; }
-  gateEnd.classList.add("show");
-});
 $("enterBtn").addEventListener("click", () => {
   gate.classList.add("fade-out");
   mainWrap.style.display = "block";
@@ -989,6 +1012,7 @@ $("enterBtn").addEventListener("click", () => {
 $("replayBtn").addEventListener("click", () => {
   stopBgm();
   replayMode = true;
+  introSettled = false;
   gate.classList.add("replay");
   gate.style.display = "flex";
   gate.classList.remove("fade-out");
@@ -1001,7 +1025,7 @@ $("replayBtn").addEventListener("click", () => {
   introVideo.currentTime = 0;
   window.scrollTo(0, 0);
   const p = introVideo.play();
-  if (p && typeof p.catch === "function") p.catch(() => {});
+  if (p && typeof p.catch === "function") p.catch(() => { introVideo.controls = true; });
 });
 function closeReplay() {
   replayMode = false;
@@ -1026,10 +1050,11 @@ function playStageGate(idx, onDone) {
   const gateEl = $("stageGate"), vid = $("stageVideo"), endEl = $("stageGateEnd");
   const subEl = $("stageSub"), subText = $("stageSubText");
   const sub = STAGE_SUBS[idx] || "";
-  let videoSettled = false, gateClosed = false;
+  let videoSettled = false, gateClosed = false, unwatchEnd = () => {};
   const cleanup = () => {
     vid.removeEventListener("ended", onEnded);
     vid.removeEventListener("error", onError);
+    unwatchEnd();
     vid.pause();
   };
   const restore = () => {
@@ -1081,6 +1106,7 @@ function playStageGate(idx, onDone) {
   stopBgm();
   vid.addEventListener("ended", onEnded);
   vid.addEventListener("error", onError);
+  unwatchEnd = watchVideoEnd(vid, onEnded);
   if (VIDEO_NEEDS_VOICE[idx]) playVoice(VIDEO_NEEDS_VOICE[idx]);
   const p = vid.play();
   if (p && typeof p.catch === "function") p.catch(onError);
