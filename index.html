@@ -172,24 +172,25 @@ body.gate-on{overflow:hidden}
 }
 .modal-float.show{display:block}
 .modal-float .modal-box{
-  width:min(520px,calc(100vw - 24px));max-height:76vh;overflow:auto;
-  padding:14px 16px;pointer-events:auto;box-shadow:0 12px 36px rgba(43,36,28,.28);
+  width:min(640px,calc(100vw - 24px));max-height:76vh;overflow:auto;
+  padding:16px 20px;pointer-events:auto;box-shadow:0 12px 36px rgba(43,36,28,.28);
 }
 .modal-float .modal-box h2{
   display:flex;align-items:center;gap:8px;
-  font-size:16px;margin:0 0 10px;padding:0 28px 6px 0;border-bottom:1px solid var(--line);
+  font-size:17px;margin:0 0 12px;padding:0 28px 6px 0;border-bottom:1px solid var(--line);
   cursor:move;user-select:none;touch-action:none;
 }
-.modal-float .drag-hint{font-size:11px;color:var(--ink-soft);font-weight:400;letter-spacing:0;margin-left:8px}
+.modal-float .drag-hint{font-size:11.5px;color:var(--ink-soft);font-weight:400;letter-spacing:0;margin-left:8px}
 .code-fold-btn{
   margin-left:auto;background:var(--paper-deep);border:1px solid var(--line);
-  color:var(--seal);font-size:12px;padding:4px 8px;border-radius:3px;
+  color:var(--seal);font-size:12.5px;padding:5px 10px;border-radius:3px;
   cursor:pointer;white-space:nowrap;touch-action:auto;flex:none;
 }
 .code-fold-btn:hover{border-color:var(--seal)}
 #codeModalNotes.folded{display:none}
-.modal-float table{font-size:13px}
-.modal-float .note{font-size:12px}
+.modal-float table{font-size:15px}
+.modal-float th,.modal-float td{padding:8px 10px}
+.modal-float .note{font-size:13px}
 
 /* ===== 主界面 ===== */
 .masthead{text-align:center;margin:0 0 22px}
@@ -373,7 +374,7 @@ input,select{
 .deck-hint{font-size:12px;color:var(--ink-soft);margin-top:5px;line-height:1.5}
 .deck-count{font-size:12px;margin-top:4px;color:var(--ink-soft);line-height:1.4}
 .deck-count.bad{color:var(--seal)}
-.code-formula{font-size:12px;color:var(--ink);background:#fbf3ef;border-left:3px solid var(--seal);padding:5px 9px;margin:0 0 8px;line-height:1.5}
+.code-formula{font-size:13px;color:var(--ink);background:#fbf3ef;border-left:3px solid var(--seal);padding:7px 11px;margin:0 0 10px;line-height:1.5}
 .verify-compare{font-size:12px;line-height:1.65;color:var(--ink-soft);margin-top:6px;padding:7px 9px;background:#fbf8f1;border:1px solid var(--line);border-radius:3px;white-space:pre-line}
 .verify-compare b{color:var(--seal)}
 .free-done-note{font-size:13px;color:var(--ink-soft);background:#fbf3ef;border-left:3px solid var(--gold);padding:6px 10px;margin:0 0 12px;line-height:1.6}
@@ -1294,7 +1295,7 @@ codeFoldBtn.addEventListener("click", e => {
   if (codeModal.classList.contains("show")) placeCodeModal();
 });
 function clampCodePos(x, y) {
-  const w = codeBox.offsetWidth || 520, h = codeBox.offsetHeight || 420;
+  const w = codeBox.offsetWidth || 640, h = codeBox.offsetHeight || 420;
   const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
   return {
     x: Math.max(4, Math.min(x, Math.max(4, vw - w - 4))),
@@ -1302,7 +1303,7 @@ function clampCodePos(x, y) {
   };
 }
 function placeCodeModal() {
-  if (!codePos) codePos = clampCodePos((window.innerWidth || 1280) - (codeBox.offsetWidth || 520) - 16, 84);
+  if (!codePos) codePos = clampCodePos((window.innerWidth || 1280) - (codeBox.offsetWidth || 640) - 16, 84);
   codePos = clampCodePos(codePos.x, codePos.y);
   codeBox.style.left = codePos.x + "px";
   codeBox.style.top = codePos.y + "px";
